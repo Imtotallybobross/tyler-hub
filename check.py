@@ -37,9 +37,20 @@ def notify(item):
     req = urllib.request.Request("https://ntfy.sh/" + TOPIC, data=item["title"].encode("utf-8"), headers={"Title": "Tyler news", "Click": item["link"]})
     urllib.request.urlopen(req, timeout=30)
 
-def hexc(h, s, v):
-    r, g, b = colorsys.hsv_to_rgb(h, s, v)
-    return "#%02x%02x%02x" % (int(r * 255), int(g * 255), int(b * 255))
+def lum(c):
+    return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255
+
+def sat(c):
+    return colorsys.rgb_to_hsv(c[0] / 255, c[1] / 255, c[2] / 255)[1]
+
+def dist(a, b):
+    return sum((a[i] - b[i]) ** 2 for i in range(3)) ** 0.5
+
+def mix(a, b, t):
+    return tuple(int(a[i] * (1 - t) + b[i] * t) for i in range(3))
+
+def to_hex(c):
+    return "#%02x%02x%02x" % tuple(c)
 
 def pick_theme(url):
     raw = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30).read()
@@ -51,15 +62,30 @@ def pick_theme(url):
         c[1] += r
         c[2] += g
         c[3] += b
-    best, score = (0.08, 0.6, 0.9), -1
-    for n, sr, sg, sb in buckets.values():
-        h, s, v = colorsys.rgb_to_hsv(sr / n / 255, sg / n / 255, sb / n / 255)
-        sc = n * (s + 0.05) * (1 if v > 0.25 else 0.1)
-        if sc > score:
-            best, score = (h, s, v), sc
-    h, s, v = best
-    sat = s if s < 0.15 else max(s, 0.55)
-    return {"accent": hexc(h, sat, max(v, 0.85)), "bg": hexc(h, min(s, 0.5), 0.1), "card": hexc(h, min(s, 0.5), 0.18)}
+    avg = sorted([(n, (sr // n, sg // n, sb // n)) for n, sr, sg, sb in buckets.values()], reverse=True)
+    palette = []
+    for n, c in avg:
+        if all(dist(c, p) > 70 for p in palette):
+            palette.append(c)
+        if len(palette) == 5:
+            break
+    dom = palette[0]
+    ink = (245, 245, 245) if lum(dom) < 0.5 else (17, 17, 17)
+    contrasty = [c for c in palette[1:] if abs(lum(c) - lum(dom)) >= 0.25]
+    contrasty.sort(key=sat, reverse=True)
+    accent = contrasty[0] if contrasty else ink
+    accent2 = contrasty[1] if len(contrasty) > 1 else ink
+    onaccent = (255, 255, 255) if lum(accent) < 0.6 else (17, 17, 17)
+    card = mix(dom, ink, 0.06)
+    return {
+        "bg": to_hex(dom),
+        "card": to_hex(card),
+        "accent": to_hex(accent),
+        "accent2": to_hex(accent2),
+        "ink": to_hex(ink),
+        "onaccent": to_hex(onaccent),
+        "palette": [to_hex(c) for c in palette],
+    }
 
 def latest_album():
     url = "https://itunes.apple.com/search?term=Tyler%20the%20Creator&entity=album&attribute=artistTerm&limit=200"
