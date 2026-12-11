@@ -127,6 +127,6 @@ except Exception as e:
     print("album failed", e)
 
 old = [i for i in data["items"] if relevant(i["title"])]
-items = sorted(new + old, key=lambda x: -x["ts"])[:40]
+items = sorted(new + old, key=lambda x: -x["ts"])[:1000]
 allseen = (data["seen"] + [i["link"] for i in new])[-600:]
 json.dump({"updated": datetime.now(timezone.utc).isoformat(), "album": album, "seen": allseen, "items": items}, open("data.json", "w"))
