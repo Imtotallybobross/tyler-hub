@@ -121,6 +121,35 @@ input {
   border-radius:12px;
   margin-top:10px;
 }
+.directory-card {
+  display:block;
+  background:var(--card);
+  border:1px solid var(--accent);
+  border-radius:12px;
+  padding:14px;
+  margin:10px 0;
+  color:var(--ink);
+  text-decoration:none;
+}
+.directory-card:hover {
+  border-width:2px;
+  background:var(--card);
+}
+.directory-card b {
+  display:block;
+  color:var(--accent);
+  margin-bottom:4px;
+}
+.directory-card small {
+  display:block;
+  color:var(--accent2);
+  margin-top:5px;
+}
+.directory-note {
+  color:var(--accent2);
+  font-size:12px;
+  margin:8px 0 12px;
+}
 @media(max-width:430px) {
   h1 { font-size:26px; }
   .dates { grid-template-columns:1fr; }
@@ -143,9 +172,9 @@ input {
 </div>
 
 <div class="links">
-  <a href="https://x.com/tylerthecreator">X</a>
-  <a href="https://www.instagram.com/feliciathegoat/">Instagram</a>
-  <a href="https://www.bandsintown.com/Tyler+the+Creator">Tour dates</a>
+  <a href="https://x.com/tylerthecreator" target="_blank" rel="noopener noreferrer">X</a>
+  <a href="https://www.instagram.com/feliciathegoat/" target="_blank" rel="noopener noreferrer">Instagram</a>
+  <a href="https://www.bandsintown.com/Tyler+the+Creator" target="_blank" rel="noopener noreferrer">Tour dates</a>
 </div>
 
 <p id="updated">Loading...</p>
@@ -176,6 +205,55 @@ input {
 let allItems = [];
 let activeTab = "all";
 
+// These are useful links, not automatically collected posts.
+const directories = {
+  reddit: [
+    {
+      title: "Tyler, the Creator subreddit",
+      description: "Latest discussions from the Tyler community.",
+      url: "https://www.reddit.com/r/tylerthecreator/new/"
+    },
+    {
+      title: "Search: Tyler, the Creator",
+      description: "Find recent Reddit posts mentioning Tyler.",
+      url: "https://www.reddit.com/search/?q=Tyler%20the%20Creator&sort=new"
+    },
+    {
+      title: "Search: Chromakopia",
+      description: "Reddit discussions about Chromakopia.",
+      url: "https://www.reddit.com/search/?q=Chromakopia&sort=new"
+    },
+    {
+      title: "Search: Don't Tap the Glass",
+      description: "Find discussions about Don't Tap the Glass.",
+      url: "https://www.reddit.com/search/?q=Don't%20Tap%20the%20Glass&sort=new"
+    }
+  ],
+
+  social: [
+    {
+      title: "Instagram — @feliciathegoat",
+      description: "Tyler's Instagram profile.",
+      url: "https://www.instagram.com/feliciathegoat/"
+    },
+    {
+      title: "X — @tylerthecreator",
+      description: "Tyler's X profile and posts.",
+      url: "https://x.com/tylerthecreator"
+    },
+    {
+      title: "YouTube — Tyler, The Creator",
+      description: "Official YouTube channel and uploads.",
+      url: "https://www.youtube.com/channel/UCsQBsZJltmLzlsJNG7HevBg"
+    },
+    {
+      title: "Golf Wang",
+      description: "Tyler's clothing brand website.",
+      url: "https://www.golfwang.com/"
+    }
+  ]
+};
+
 function getCategory(item) {
   const type = String(item.type || item.category || "").toLowerCase();
   const text = (
@@ -199,7 +277,7 @@ function getCategory(item) {
     return "youtube";
   if (text.includes("reddit.com") || text.includes("reddit"))
     return "reddit";
-  if (/tour|concert|ticket|live show|festival/.test(item.title.toLowerCase()))
+  if (/tour|concert|ticket|live show|festival/.test((item.title || "").toLowerCase()))
     return "tours";
   if (text.includes("instagram.com") || text.includes("x.com"))
     return "social";
@@ -207,7 +285,63 @@ function getCategory(item) {
   return "news";
 }
 
+function showDirectory(tab) {
+  const query = document.getElementById("search").value.toLowerCase().trim();
+  const entries = directories[tab] || [];
+
+  const filtered = entries.filter(item =>
+    (item.title + " " + item.description + " " + item.url)
+      .toLowerCase().includes(query)
+  );
+
+  const box = document.getElementById("results");
+  box.textContent = "";
+
+  document.getElementById("count").textContent =
+    filtered.length + " links";
+
+  const note = document.createElement("p");
+  note.className = "directory-note";
+  note.textContent = tab === "reddit"
+    ? "Open these links to browse live Reddit discussions. These are search shortcuts, not collected Reddit posts."
+    : "Open these links to view Tyler's profiles and updates. These are profile links, not collected social posts.";
+  box.appendChild(note);
+
+  if (!filtered.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "No matching links. Try a different search.";
+    box.appendChild(empty);
+    return;
+  }
+
+  filtered.forEach(item => {
+    const a = document.createElement("a");
+    a.className = "directory-card";
+    a.href = item.url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+
+    const title = document.createElement("b");
+    title.textContent = item.title;
+
+    const description = document.createElement("span");
+    description.textContent = item.description;
+
+    const url = document.createElement("small");
+    url.textContent = "Open link ↗";
+
+    a.append(title, description, url);
+    box.appendChild(a);
+  });
+}
+
 function render() {
+  if (activeTab === "reddit" || activeTab === "social") {
+    showDirectory(activeTab);
+    return;
+  }
+
   const query = document.getElementById("search").value.toLowerCase().trim();
   const from = document.getElementById("from").value;
   const to = document.getElementById("to").value;
