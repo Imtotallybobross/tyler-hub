@@ -3,8 +3,13 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 
-QUERIES = ["Tyler, the Creator", "Tyler the Creator tour", "Tyler the Creator new album"]
+QUERIES = ['"Tyler, the Creator"', '"Tyler, the Creator" tour', '"Tyler, the Creator" album']
+KEYWORDS = ["tyler, the creator", "tyler the creator", "chromakopia", "camp flog gnaw", "golf wang", "don't tap the glass"]
 TOPIC = os.environ.get("NTFY_TOPIC", "")
+
+def relevant(title):
+    t = title.lower()
+    return any(k in t for k in KEYWORDS)
 
 def load():
     try:
@@ -39,14 +44,15 @@ for q in QUERIES:
         for it in fetch(q):
             if it["link"] and it["link"] not in seen:
                 seen.add(it["link"])
-                new.append(it)
+                if relevant(it["title"]):
+                    new.append(it)
     except Exception as e:
         print("failed", q, e)
 
-if not first:
-    for it in new[:5]:
-        notify(it)
+for it in new[:5]:
+    notify(it)
 
-items = sorted(new + data["items"], key=lambda x: -x["ts"])[:40]
+old = [i for i in data["items"] if relevant(i["title"])]
+items = sorted(new + old, key=lambda x: -x["ts"])[:40]
 allseen = (data["seen"] + [i["link"] for i in new])[-600:]
 json.dump({"updated": datetime.now(timezone.utc).isoformat(), "seen": allseen, "items": items}, open("data.json", "w"))
