@@ -120,6 +120,14 @@ input {
   gap:8px;
 }
 
+.date-field {
+  display:block;
+}
+
+.date-field span {
+  display:none;
+}
+
 .tabs {
   display:flex;
   gap:7px;
@@ -219,9 +227,19 @@ input {
     padding-bottom:calc(20px + env(safe-area-inset-bottom));
   }
 
+  /* Full-width centered color palette */
   #stripe {
+    width:100vw;
+    position:relative;
+    left:50%;
+    transform:translateX(-50%);
     height:6px;
-    margin:0 -12px 12px;
+    margin:0 0 12px;
+  }
+
+  #stripe div {
+    flex:1 1 0;
+    min-width:0;
   }
 
   h1 {
@@ -264,8 +282,9 @@ input {
 
   .links a {
     flex:1;
+    min-width:0;
     text-align:center;
-    padding:8px 5px;
+    padding:8px 4px;
     margin:0;
     font-size:12px;
     border-radius:8px;
@@ -280,18 +299,50 @@ input {
     padding:9px;
     margin:10px 0;
     border-radius:10px;
-  }
-
-  input {
-    padding:9px;
-    margin-bottom:7px;
-    font-size:14px;
     min-width:0;
   }
 
+  input {
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    padding:9px;
+    margin-bottom:7px;
+    font-size:14px;
+  }
+
+  /* Date filters */
   .dates {
-    grid-template-columns:1fr 1fr;
-    gap:6px;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+    width:100%;
+  }
+
+  .date-field {
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+    gap:5px;
+    color:var(--accent2);
+    font-size:11px;
+  }
+
+  .date-field span {
+    display:block;
+  }
+
+  .date-field input {
+    display:block;
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    margin:0;
+    padding:9px 5px;
+    font-size:12px;
+    box-sizing:border-box;
+    -webkit-appearance:none;
+    appearance:none;
   }
 
   .tabs {
@@ -384,8 +435,15 @@ input {
     placeholder="Search Tyler news, videos, posts...">
 
   <div class="dates">
-    <input id="from" type="date" aria-label="From date">
-    <input id="to" type="date" aria-label="To date">
+    <label class="date-field">
+      <span>From</span>
+      <input id="from" type="date" aria-label="From date">
+    </label>
+
+    <label class="date-field">
+      <span>To</span>
+      <input id="to" type="date" aria-label="To date">
+    </label>
   </div>
 </div>
 
