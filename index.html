@@ -3,14 +3,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tyler Hub</title>
 <style>
-body{font-family:system-ui,sans-serif;max-width:600px;margin:0 auto;padding:16px;background:#fff7e0;color:#1a1a1a}
-@media(prefers-color-scheme:dark){body{background:#14110c;color:#f5efe0}}
-a{display:block;padding:12px 0;border-bottom:1px solid #8886;text-decoration:none;color:inherit}
-small{opacity:.6;display:block}
-.b a{display:inline-block;border:1px solid #8886;border-radius:10px;padding:8px 12px;margin:0 6px 6px 0}
+:root{--bg:#14110c;--card:#1f1a12;--accent:#ff8a3d;--ink:#f5efe0}
+body{font-family:system-ui,sans-serif;max-width:600px;margin:0 auto;padding:16px;background:var(--bg);color:var(--ink)}
+h1{color:var(--accent);margin:0 0 4px}
+.album{display:none;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:10px;margin:12px 0}
+.album img{width:64px;height:64px;border-radius:8px}
+.album small{opacity:.6;display:block}
+.b a{display:inline-block;border:1px solid var(--accent);border-radius:10px;padding:8px 12px;margin:0 6px 6px 0;color:var(--ink);text-decoration:none}
+#l a{display:block;padding:12px 0;border-bottom:1px solid #8886;text-decoration:none;color:inherit}
+#l small{opacity:.6;display:block}
 </style></head>
 <body>
 <h1>Tyler Hub</h1>
+<div class="album" id="album">
+<img id="img" alt="">
+<div><small>Latest album</small><b id="an"></b></div>
+</div>
 <div class="b">
 <a href="https://x.com/tylerthecreator">X</a>
 <a href="https://www.instagram.com/feliciathegoat/">Instagram</a>
@@ -20,6 +28,16 @@ small{opacity:.6;display:block}
 <div id="l">Loading...</div>
 <script>
 fetch("data.json").then(function(r){return r.json()}).then(function(d){
+  var al = d.album;
+  if (al) {
+    var s = document.documentElement.style;
+    s.setProperty("--bg", al.bg);
+    s.setProperty("--card", al.card);
+    s.setProperty("--accent", al.accent);
+    document.getElementById("img").src = al.art;
+    document.getElementById("an").textContent = al.name;
+    document.getElementById("album").style.display = "flex";
+  }
   document.getElementById("u").textContent = "Updated " + new Date(d.updated).toLocaleString();
   var box = document.getElementById("l");
   box.textContent = "";
@@ -27,13 +45,13 @@ fetch("data.json").then(function(r){return r.json()}).then(function(d){
     var a = document.createElement("a");
     a.href = i.link;
     a.textContent = i.title;
-    var s = document.createElement("small");
-    s.textContent = i.source;
-    a.appendChild(s);
+    var s2 = document.createElement("small");
+    s2.textContent = i.source;
+    a.appendChild(s2);
     box.appendChild(a);
   });
 }).catch(function(){
-  document.getElementById("l").textContent = "No data yet. Run the workflow once (step 8).";
+  document.getElementById("l").textContent = "No data yet. Run the workflow once.";
 });
 </script>
 </body></html>
