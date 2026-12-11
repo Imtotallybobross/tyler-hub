@@ -27,7 +27,7 @@ h1{color:var(--accent);margin:0 0 4px}
 <p id="u"></p>
 <div id="l">Loading...</div>
 <script>
-fetch("data.json").then(function(r){return r.json()}).then(function(d){
+fetch("data.json?t=" + Date.now()).then(function(r){return r.json()}).then(function(d){
   var al = d.album;
   if (al) {
     var s = document.documentElement.style;
