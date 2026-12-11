@@ -4,22 +4,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#14110c">
+<meta name="theme-color" content="#232428">
 <title>Tyler Hub</title>
 
 <style>
 :root {
-  --bg:#14110c;
-  --card:#1f1a12;
-  --accent:#ff8a3d;
-  --accent2:#f5efe0;
-  --ink:#f5efe0;
-  --onaccent:#14110c;
+  --bg:#232428;
+  --card:#2b2d31;
+  --accent:#5865f2;
+  --accent2:#b5bac1;
+  --ink:#f2f3f5;
+  --onaccent:#ffffff;
 }
 
-* {
-  box-sizing:border-box;
-}
+* { box-sizing:border-box; }
 
 body {
   font-family:system-ui,sans-serif;
@@ -28,17 +26,17 @@ body {
   padding:0 16px 35px;
   background:var(--bg);
   color:var(--ink);
+  transition:background .2s,color .2s;
 }
 
 #stripe {
   display:flex;
   height:9px;
   margin:0 -16px 18px;
+  overflow:hidden;
 }
 
-#stripe div {
-  flex:1;
-}
+#stripe div { flex:1; min-width:0; }
 
 h1 {
   color:var(--accent);
@@ -49,6 +47,71 @@ h1 {
 .subtitle {
   color:var(--accent2);
   margin:2px 0 16px;
+}
+
+.theme-control {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  background:var(--card);
+  border:1px solid var(--accent);
+  border-radius:10px;
+  padding:9px 12px;
+  margin:12px 0;
+  font-size:13px;
+}
+
+.theme-control span { color:var(--ink); }
+
+.theme-switch {
+  position:relative;
+  display:inline-block;
+  width:44px;
+  height:24px;
+  flex-shrink:0;
+}
+
+.theme-switch input {
+  opacity:0;
+  width:0;
+  height:0;
+  margin:0;
+}
+
+.theme-slider {
+  position:absolute;
+  cursor:pointer;
+  inset:0;
+  background:#777;
+  border-radius:30px;
+  transition:.2s;
+}
+
+.theme-slider:before {
+  content:"";
+  position:absolute;
+  width:18px;
+  height:18px;
+  left:3px;
+  top:3px;
+  background:white;
+  border-radius:50%;
+  transition:.2s;
+}
+
+.theme-switch input:checked + .theme-slider {
+  background:var(--accent);
+}
+
+.theme-switch input:checked + .theme-slider:before {
+  transform:translateX(20px);
+  background:white;
+}
+
+.theme-switch input:focus-visible + .theme-slider {
+  outline:2px solid var(--ink);
+  outline-offset:3px;
 }
 
 .album {
@@ -74,9 +137,7 @@ h1 {
   color:var(--accent2);
 }
 
-.links {
-  margin:14px 0;
-}
+.links { margin:14px 0; }
 
 .links a {
   display:inline-block;
@@ -97,7 +158,7 @@ h1 {
 
 .searchbox {
   background:var(--card);
-  border:1px solid var(--accent);
+  border:1px solid #3f4147;
   border-radius:12px;
   padding:12px;
   margin:15px 0;
@@ -107,11 +168,16 @@ input {
   width:100%;
   padding:11px;
   border-radius:8px;
-  border:1px solid var(--accent);
+  border:1px solid #45474e;
   background:var(--bg);
   color:var(--ink);
   font:inherit;
   margin-bottom:9px;
+}
+
+input:focus {
+  outline:2px solid var(--accent);
+  border-color:var(--accent);
 }
 
 .dates {
@@ -120,13 +186,8 @@ input {
   gap:8px;
 }
 
-.date-field {
-  display:block;
-}
-
-.date-field span {
-  display:none;
-}
+.date-field { display:block; }
+.date-field span { display:none; }
 
 .tabs {
   display:flex;
@@ -138,7 +199,7 @@ input {
 
 .tab {
   flex-shrink:0;
-  border:1px solid var(--accent);
+  border:1px solid #45474e;
   border-radius:9px;
   padding:9px 13px;
   background:var(--card);
@@ -149,7 +210,8 @@ input {
 
 .tab.active {
   background:var(--accent);
-  color:var(--onaccent);
+  border-color:var(--accent);
+  color:white;
   font-weight:700;
 }
 
@@ -162,14 +224,12 @@ input {
 #results a {
   display:block;
   padding:14px 4px;
-  border-bottom:1px solid var(--accent);
+  border-bottom:1px solid #3f4147;
   color:var(--ink);
   text-decoration:none;
 }
 
-#results a:hover {
-  background:var(--card);
-}
+#results a:hover { background:var(--card); }
 
 #results small {
   display:block;
@@ -189,7 +249,7 @@ input {
 .directory-card {
   display:block;
   background:var(--card);
-  border:1px solid var(--accent);
+  border:1px solid #45474e;
   border-radius:12px;
   padding:14px;
   margin:10px 0;
@@ -198,8 +258,8 @@ input {
 }
 
 .directory-card:hover {
-  border-width:2px;
-  background:var(--card);
+  border-color:var(--accent);
+  background:#303238;
 }
 
 .directory-card b {
@@ -220,14 +280,13 @@ input {
   margin:8px 0 12px;
 }
 
-/* MOBILE LAYOUT */
+/* MOBILE */
 @media (max-width:600px) {
   body {
     padding:0 12px 20px;
     padding-bottom:calc(20px + env(safe-area-inset-bottom));
   }
 
-  /* Full-width centered color palette */
   #stripe {
     width:100vw;
     position:relative;
@@ -237,19 +296,19 @@ input {
     margin:0 0 12px;
   }
 
-  #stripe div {
-    flex:1 1 0;
-    min-width:0;
-  }
+  #stripe div { flex:1 1 0; min-width:0; }
 
-  h1 {
-    font-size:25px;
-    line-height:1.15;
-  }
+  h1 { font-size:25px; line-height:1.15; }
 
   .subtitle {
     font-size:13px;
     margin:3px 0 10px;
+  }
+
+  .theme-control {
+    padding:8px 10px;
+    margin:10px 0;
+    font-size:12px;
   }
 
   .album {
@@ -266,13 +325,8 @@ input {
     border-radius:7px;
   }
 
-  .album b {
-    font-size:13px;
-  }
-
-  .album small {
-    font-size:11px;
-  }
+  .album b { font-size:13px; }
+  .album small { font-size:11px; }
 
   .links {
     display:flex;
@@ -311,7 +365,6 @@ input {
     font-size:14px;
   }
 
-  /* Date filters */
   .dates {
     display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));
@@ -328,9 +381,7 @@ input {
     font-size:11px;
   }
 
-  .date-field span {
-    display:block;
-  }
+  .date-field span { display:block; }
 
   .date-field input {
     display:block;
@@ -353,9 +404,7 @@ input {
     -webkit-overflow-scrolling:touch;
   }
 
-  .tabs::-webkit-scrollbar {
-    display:none;
-  }
+  .tabs::-webkit-scrollbar { display:none; }
 
   .tab {
     padding:8px 11px;
@@ -386,13 +435,8 @@ input {
     font-size:13px;
   }
 
-  .directory-card b {
-    font-size:13px;
-  }
-
-  .directory-card small {
-    font-size:10px;
-  }
+  .directory-card b { font-size:13px; }
+  .directory-card small { font-size:10px; }
 
   .directory-note {
     font-size:11px;
@@ -422,6 +466,14 @@ input {
   </div>
 </div>
 
+<div class="theme-control">
+  <span>Default colors</span>
+  <label class="theme-switch">
+    <input type="checkbox" id="themeToggle" aria-label="Toggle default colors">
+    <span class="theme-slider"></span>
+  </label>
+</div>
+
 <div class="links">
   <a href="https://x.com/tylerthecreator" target="_blank" rel="noopener noreferrer">X</a>
   <a href="https://www.instagram.com/feliciathegoat/" target="_blank" rel="noopener noreferrer">Instagram</a>
@@ -431,15 +483,13 @@ input {
 <p id="updated">Loading...</p>
 
 <div class="searchbox">
-  <input id="search" type="search"
-    placeholder="Search Tyler news, videos, posts...">
+  <input id="search" type="search" placeholder="Search Tyler news, videos, posts...">
 
   <div class="dates">
     <label class="date-field">
       <span>From</span>
       <input id="from" type="date" aria-label="From date">
     </label>
-
     <label class="date-field">
       <span>To</span>
       <input id="to" type="date" aria-label="To date">
@@ -462,117 +512,157 @@ input {
 <script>
 let allItems = [];
 let activeTab = "all";
+let albumTheme = null;
 
-// Useful links, not automatically collected posts.
+const defaultTheme = {
+  bg:"#232428",
+  card:"#2b2d31",
+  accent:"#5865f2",
+  accent2:"#b5bac1",
+  ink:"#f2f3f5",
+  onaccent:"#ffffff"
+};
+
+let useDefaultTheme = false;
+
+try {
+  useDefaultTheme = localStorage.getItem("tylerHubDefaultTheme") === "true";
+} catch (error) {
+  useDefaultTheme = false;
+}
+
 const directories = {
   reddit: [
     {
-      title: "Tyler, the Creator subreddit",
-      description: "Latest discussions from the Tyler community.",
-      url: "https://www.reddit.com/r/tylerthecreator/new/"
+      title:"Tyler, the Creator subreddit",
+      description:"Latest discussions from the Tyler community.",
+      url:"https://www.reddit.com/r/tylerthecreator/new/"
     },
     {
-      title: "Search: Tyler, the Creator",
-      description: "Find recent Reddit posts mentioning Tyler.",
-      url: "https://www.reddit.com/search/?q=Tyler%20the%20Creator&sort=new"
+      title:"Search: Tyler, the Creator",
+      description:"Find recent Reddit posts mentioning Tyler.",
+      url:"https://www.reddit.com/search/?q=Tyler%20the%20Creator&sort=new"
     },
     {
-      title: "Search: Chromakopia",
-      description: "Reddit discussions about Chromakopia.",
-      url: "https://www.reddit.com/search/?q=Chromakopia&sort=new"
+      title:"Search: Chromakopia",
+      description:"Reddit discussions about Chromakopia.",
+      url:"https://www.reddit.com/search/?q=Chromakopia&sort=new"
     },
     {
-      title: "Search: Don't Tap the Glass",
-      description: "Find discussions about Don't Tap the Glass.",
-      url: "https://www.reddit.com/search/?q=Don't%20Tap%20the%20Glass&sort=new"
+      title:"Search: Don't Tap the Glass",
+      description:"Find discussions about Don't Tap the Glass.",
+      url:"https://www.reddit.com/search/?q=Don't%20Tap%20the%20Glass&sort=new"
     }
   ],
-
   social: [
     {
-      title: "Instagram — @feliciathegoat",
-      description: "Tyler's Instagram profile.",
-      url: "https://www.instagram.com/feliciathegoat/"
+      title:"Instagram — @feliciathegoat",
+      description:"Tyler's Instagram profile.",
+      url:"https://www.instagram.com/feliciathegoat/"
     },
     {
-      title: "X — @tylerthecreator",
-      description: "Tyler's X profile and posts.",
-      url: "https://x.com/tylerthecreator"
+      title:"X — @tylerthecreator",
+      description:"Tyler's X profile and posts.",
+      url:"https://x.com/tylerthecreator"
     },
     {
-      title: "YouTube — Tyler, The Creator",
-      description: "Official YouTube channel and uploads.",
-      url: "https://www.youtube.com/channel/UCsQBsZJltmLzlsJNG7HevBg"
+      title:"YouTube — Tyler, The Creator",
+      description:"Official YouTube channel and uploads.",
+      url:"https://www.youtube.com/channel/UCsQBsZJltmLzlsJNG7HevBg"
     },
     {
-      title: "Golf Wang",
-      description: "Tyler's clothing brand website.",
-      url: "https://www.golfwang.com/"
+      title:"Golf Wang",
+      description:"Tyler's clothing brand website.",
+      url:"https://www.golfwang.com/"
     }
   ]
 };
 
+function renderStripe(colors) {
+  const stripe = document.getElementById("stripe");
+  stripe.textContent = "";
+
+  const usable = Array.isArray(colors)
+    ? colors.filter(c => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c))
+    : [];
+
+  const finalColors = usable.length ? usable : [
+    defaultTheme.bg, defaultTheme.card, defaultTheme.accent,
+    defaultTheme.accent2, defaultTheme.ink
+  ];
+
+  finalColors.forEach(color => {
+    const part = document.createElement("div");
+    part.style.backgroundColor = color;
+    stripe.appendChild(part);
+  });
+}
+
+function applyTheme() {
+  const theme = useDefaultTheme ? defaultTheme : (albumTheme || defaultTheme);
+  const style = document.documentElement.style;
+
+  Object.keys(defaultTheme).forEach(key => {
+    style.setProperty("--" + key, theme[key] || defaultTheme[key]);
+  });
+
+  document.querySelector('meta[name="theme-color"]')
+    .setAttribute("content", theme.bg || defaultTheme.bg);
+
+  if (useDefaultTheme || !albumTheme) {
+    renderStripe([
+      "#232428", "#2b2d31", "#5865f2", "#b5bac1", "#f2f3f5"
+    ]);
+  } else {
+    renderStripe(albumTheme.palette?.length ? albumTheme.palette : [
+      albumTheme.bg, albumTheme.card, albumTheme.accent,
+      albumTheme.accent2, albumTheme.ink
+    ]);
+  }
+}
+
+const themeToggle = document.getElementById("themeToggle");
+themeToggle.checked = useDefaultTheme;
+
+themeToggle.addEventListener("change", () => {
+  useDefaultTheme = themeToggle.checked;
+  try {
+    localStorage.setItem("tylerHubDefaultTheme", String(useDefaultTheme));
+  } catch (error) {}
+  applyTheme();
+});
+
 function getCategory(item) {
   const type = String(item.type || item.category || "").toLowerCase();
+  const text = ((item.title || "") + " " + (item.source || "") + " " + (item.link || "")).toLowerCase();
 
-  const text = (
-    (item.title || "") + " " +
-    (item.source || "") + " " +
-    (item.link || "")
-  ).toLowerCase();
-
-  if (type.includes("youtube") || type.includes("video"))
-    return "youtube";
-
-  if (type.includes("reddit"))
-    return "reddit";
-
-  if (type.includes("tour"))
-    return "tours";
-
-  if (type.includes("social"))
-    return "social";
-
-  if (type.includes("news"))
-    return "news";
-
-  if (text.includes("youtube.com") || text.includes("youtu.be"))
-    return "youtube";
-
-  if (text.includes("reddit.com") || text.includes("reddit"))
-    return "reddit";
-
-  if (/tour|concert|ticket|live show|festival/.test((item.title || "").toLowerCase()))
-    return "tours";
-
-  if (text.includes("instagram.com") || text.includes("x.com"))
-    return "social";
-
+  if (type.includes("youtube") || type.includes("video")) return "youtube";
+  if (type.includes("reddit")) return "reddit";
+  if (type.includes("tour")) return "tours";
+  if (type.includes("social")) return "social";
+  if (type.includes("news")) return "news";
+  if (text.includes("youtube.com") || text.includes("youtu.be")) return "youtube";
+  if (text.includes("reddit.com") || text.includes("reddit")) return "reddit";
+  if (/tour|concert|ticket|live show|festival/.test((item.title || "").toLowerCase())) return "tours";
+  if (text.includes("instagram.com") || text.includes("x.com")) return "social";
   return "news";
 }
 
 function showDirectory(tab) {
   const query = document.getElementById("search").value.toLowerCase().trim();
-  const entries = directories[tab] || [];
-
-  const filtered = entries.filter(item =>
-    (item.title + " " + item.description + " " + item.url)
-      .toLowerCase().includes(query)
+  const filtered = (directories[tab] || []).filter(item =>
+    (item.title + " " + item.description + " " + item.url).toLowerCase().includes(query)
   );
 
   const box = document.getElementById("results");
   box.textContent = "";
-
-  document.getElementById("count").textContent =
-    filtered.length + " links";
+  document.getElementById("count").textContent = filtered.length + " links";
 
   const note = document.createElement("p");
   note.className = "directory-note";
-
   note.textContent = tab === "reddit"
     ? "Open these links to browse live Reddit discussions. These are search shortcuts, not collected Reddit posts."
     : "Open these links to view Tyler's profiles and updates. These are profile links, not collected social posts.";
-
   box.appendChild(note);
 
   if (!filtered.length) {
@@ -621,34 +711,21 @@ function render() {
     const link = item.link || "";
     const date = new Date(Number(item.ts) * 1000);
 
-    if (activeTab !== "all" && category !== activeTab)
-      return false;
-
-    if (query && !(title + " " + source + " " + link)
-      .toLowerCase().includes(query))
-      return false;
-
-    if (from && date < new Date(from + "T00:00:00"))
-      return false;
-
-    if (to && date >= new Date(to + "T00:00:00"))
-      return false;
-
+    if (activeTab !== "all" && category !== activeTab) return false;
+    if (query && !(title + " " + source + " " + link).toLowerCase().includes(query)) return false;
+    if (from && date < new Date(from + "T00:00:00")) return false;
+    if (to && date >= new Date(to + "T00:00:00")) return false;
     return true;
   });
 
-  document.getElementById("count").textContent =
-    filtered.length + " results";
-
+  document.getElementById("count").textContent = filtered.length + " results";
   const box = document.getElementById("results");
   box.textContent = "";
 
   if (!filtered.length) {
     const message = document.createElement("div");
     message.className = "empty";
-    message.textContent =
-      "No matching items found. Try another search or date range.";
-
+    message.textContent = "No matching items found. Try another search or date range.";
     box.appendChild(message);
     return;
   }
@@ -663,9 +740,7 @@ function render() {
     a.textContent = item.title || "Untitled";
 
     const small = document.createElement("small");
-
-    small.textContent =
-      (item.source || getCategory(item)) + " • " +
+    small.textContent = (item.source || getCategory(item)) + " • " +
       (item.ts ? new Date(Number(item.ts)*1000).toLocaleDateString() : "");
 
     a.appendChild(small);
@@ -678,11 +753,9 @@ document.getElementById("tabs").addEventListener("click", event => {
   if (!button) return;
 
   activeTab = button.dataset.tab;
-
   document.querySelectorAll(".tab").forEach(tab => {
     tab.classList.toggle("active", tab === button);
   });
-
   render();
 });
 
@@ -699,23 +772,24 @@ fetch("data.json?t=" + Date.now())
   const album = data.album;
 
   if (album) {
-    const style = document.documentElement.style;
+    albumTheme = {
+      bg:album.bg,
+      card:album.card,
+      accent:album.accent,
+      accent2:album.accent2,
+      ink:album.ink,
+      onaccent:album.onaccent,
+      palette:album.palette || []
+    };
 
-    ["bg","card","accent","accent2","ink","onaccent"].forEach(key => {
-      if (album[key]) style.setProperty("--" + key, album[key]);
-    });
-
-    (album.palette || []).forEach(color => {
-      const part = document.createElement("div");
-      part.style.background = color;
-      document.getElementById("stripe").appendChild(part);
-    });
-
-    document.getElementById("img").src = album.art;
-    document.getElementById("an").textContent = album.name;
-    document.getElementById("album").style.display = "flex";
+    if (album.art) {
+      document.getElementById("img").src = album.art;
+      document.getElementById("an").textContent = album.name || "";
+      document.getElementById("album").style.display = "flex";
+    }
   }
 
+  applyTheme();
   allItems = data.items || [];
 
   document.getElementById("updated").textContent =
@@ -724,6 +798,7 @@ fetch("data.json?t=" + Date.now())
   render();
 })
 .catch(() => {
+  applyTheme();
   document.getElementById("results").textContent =
     "Couldn't load data. Check that the GitHub workflow has run.";
 });
