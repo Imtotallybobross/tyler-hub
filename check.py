@@ -1,14 +1,16 @@
+
 import io, json, os, colorsys, urllib.request, urllib.parse
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 from datetime import datetime, timezone
-from email.utils import parsedate_to_datetime
 from PIL import Image
 
 QUERIES = ['"Tyler, the Creator"', '"Tyler, the Creator" tour', '"Tyler, the Creator" album']
 KEYWORDS = ["tyler, the creator", "tyler the creator", "chromakopia", "camp flog gnaw", "golf wang", "don't tap the glass"]
 TOPIC = os.environ.get("NTFY_TOPIC", "")
 UA = {"User-Agent": "Mozilla/5.0"}
+
+YOUTUBE_URL = "https://www.youtube.com/feeds/videos.xml?channel_id=UCsQBsZJltmLzlsJNG7HevBg"
 
 def relevant(title):
     t = title.lower()
@@ -29,13 +31,61 @@ def fetch(q):
             ts = parsedate_to_datetime(it.findtext("pubDate")).timestamp()
         except Exception:
             ts = 0
-        out.append({"title": it.findtext("title") or "", "link": it.findtext("link") or "", "source": it.findtext("source") or "", "ts": ts})
+        out.append({
+            "title": it.findtext("title") or "",
+            "link": it.findtext("link") or "",
+            "source": it.findtext("source") or "",
+            "ts": ts
+        })
     return out
+
+def fetch_youtube():
+    try:
+        request = urllib.request.Request(YOUTUBE_URL, headers=UA)
+        root = ET.fromstring(urllib.request.urlopen(request, timeout=30).read())
+
+        ns = {"atom": "http://www.w3.org/2005/Atom"}
+        videos = []
+
+        for entry in root.findall("atom:entry", ns):
+            title = entry.findtext("atom:title", default="Untitled", namespaces=ns)
+            link_element = entry.find("atom:link", ns)
+            published = entry.findtext("atom:published", namespaces=ns)
+
+            if link_element is None or not published:
+                continue
+
+            link = link_element.attrib.get("href")
+            if not link:
+                continue
+
+            ts = datetime.fromisoformat(
+                published.replace("Z", "+00:00")
+            ).timestamp()
+
+            videos.append({
+                "title": title,
+                "link": link,
+                "source": "YouTube",
+                "ts": ts,
+                "type": "youtube"
+            })
+
+        return videos
+
+    except Exception as e:
+        print("YouTube failed:", e)
+        return []
 
 def notify(item):
     if not TOPIC:
         return
-    req = urllib.request.Request("https://ntfy.sh/" + TOPIC, data=item["title"].encode("utf-8"), headers={"Title": "Tyler news", "Click": item["link"]})
+    title = "Tyler YouTube" if item.get("type") == "youtube" else "Tyler news"
+    req = urllib.request.Request(
+        "https://ntfy.sh/" + TOPIC,
+        data=item["title"].encode("utf-8"),
+        headers={"Title": title, "Click": item["link"]}
+    )
     urllib.request.urlopen(req, timeout=30)
 
 def lum(c):
@@ -108,6 +158,8 @@ def latest_album():
 data, first = load()
 seen = set(data["seen"])
 new = []
+
+# Get Google News
 for q in QUERIES:
     try:
         for it in fetch(q):
@@ -118,6 +170,13 @@ for q in QUERIES:
     except Exception as e:
         print("failed", q, e)
 
+# Get YouTube uploads
+for it in fetch_youtube():
+    if it["link"] and it["link"] not in seen:
+        seen.add(it["link"])
+        new.append(it)
+
+# Send notifications for new items
 for it in new[:5]:
     notify(it)
 
@@ -127,7 +186,19 @@ try:
 except Exception as e:
     print("album failed", e)
 
-old = [i for i in data["items"] if relevant(i["title"])]
+# Keep old news and YouTube videos
+old = [
+    i for i in data["items"]
+    if i.get("type") == "youtube" or relevant(i["title"])
+]
+
 items = sorted(new + old, key=lambda x: -x["ts"])[:1000]
+
 allseen = (data["seen"] + [i["link"] for i in new])[-600:]
-json.dump({"updated": datetime.now(timezone.utc).isoformat(), "album": album, "seen": allseen, "items": items}, open("data.json", "w"))
+
+json.dump({
+    "updated": datetime.now(timezone.utc).isoformat(),
+    "album": album,
+    "seen": allseen,
+    "items": items
+}, open("data.json", "w"))
