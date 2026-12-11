@@ -3,17 +3,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tyler Hub</title>
 <style>
-:root{--bg:#14110c;--card:#1f1a12;--accent:#ff8a3d;--ink:#f5efe0}
-body{font-family:system-ui,sans-serif;max-width:600px;margin:0 auto;padding:16px;background:var(--bg);color:var(--ink)}
+:root{--bg:#14110c;--card:#1f1a12;--accent:#ff8a3d;--accent2:#f5efe0;--ink:#f5efe0;--onaccent:#14110c}
+body{font-family:system-ui,sans-serif;max-width:600px;margin:0 auto;padding:0 16px 24px;background:var(--bg);color:var(--ink)}
+#stripe{display:flex;height:10px;margin:0 -16px 16px}
+#stripe div{flex:1}
 h1{color:var(--accent);margin:0 0 4px}
-.album{display:none;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:10px;margin:12px 0}
+.album{display:none;gap:12px;align-items:center;background:var(--card);border:2px solid var(--accent);border-radius:14px;padding:10px;margin:12px 0}
 .album img{width:64px;height:64px;border-radius:8px}
-.album small{opacity:.6;display:block}
-.b a{display:inline-block;border:1px solid var(--accent);border-radius:10px;padding:8px 12px;margin:0 6px 6px 0;color:var(--ink);text-decoration:none}
-#l a{display:block;padding:12px 0;border-bottom:1px solid #8886;text-decoration:none;color:inherit}
-#l small{opacity:.6;display:block}
+.album small{color:var(--accent2);display:block}
+.b a{display:inline-block;background:var(--accent);color:var(--onaccent);border-radius:10px;padding:8px 14px;margin:0 6px 6px 0;text-decoration:none;font-weight:600}
+#u{color:var(--accent2)}
+#l a{display:block;padding:12px 0;border-bottom:1px solid var(--accent);text-decoration:none;color:var(--ink)}
+#l small{color:var(--accent2);display:block}
 </style></head>
 <body>
+<div id="stripe"></div>
 <h1>Tyler Hub</h1>
 <div class="album" id="album">
 <img id="img" alt="">
@@ -31,9 +35,15 @@ fetch("data.json?t=" + Date.now()).then(function(r){return r.json()}).then(funct
   var al = d.album;
   if (al) {
     var s = document.documentElement.style;
-    s.setProperty("--bg", al.bg);
-    s.setProperty("--card", al.card);
-    s.setProperty("--accent", al.accent);
+    ["bg","card","accent","accent2","ink","onaccent"].forEach(function(k){
+      if (al[k]) s.setProperty("--" + k, al[k]);
+    });
+    var st = document.getElementById("stripe");
+    (al.palette || []).forEach(function(c){
+      var x = document.createElement("div");
+      x.style.background = c;
+      st.appendChild(x);
+    });
     document.getElementById("img").src = al.art;
     document.getElementById("an").textContent = al.name;
     document.getElementById("album").style.display = "flex";
