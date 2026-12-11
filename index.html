@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tyler Hub</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:600px;margin:0 auto;padding:16px;background:#fff7e0;color:#1a1a1a}
+@media(prefers-color-scheme:dark){body{background:#14110c;color:#f5efe0}}
+a{display:block;padding:12px 0;border-bottom:1px solid #8886;text-decoration:none;color:inherit}
+small{opacity:.6;display:block}
+.b a{display:inline-block;border:1px solid #8886;border-radius:10px;padding:8px 12px;margin:0 6px 6px 0}
+</style></head>
+<body>
+<h1>Tyler Hub</h1>
+<div class="b">
+<a href="https://x.com/tylerthecreator">X</a>
+<a href="https://www.instagram.com/feliciathegoat/">Instagram</a>
+<a href="https://www.bandsintown.com/Tyler+the+Creator">Tour dates</a>
+</div>
+<p id="u"></p>
+<div id="l">Loading...</div>
+<script>
+fetch("data.json").then(function(r){return r.json()}).then(function(d){
+  document.getElementById("u").textContent = "Updated " + new Date(d.updated).toLocaleString();
+  var box = document.getElementById("l");
+  box.textContent = "";
+  d.items.forEach(function(i){
+    var a = document.createElement("a");
+    a.href = i.link;
+    a.textContent = i.title;
+    var s = document.createElement("small");
+    s.textContent = i.source;
+    a.appendChild(s);
+    box.appendChild(a);
+  });
+}).catch(function(){
+  document.getElementById("l").textContent = "No data yet. Run the workflow once (step 8).";
+});
+</script>
+</body></html>
