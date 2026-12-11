@@ -62,56 +62,28 @@ h1 {
   font-size:13px;
 }
 
-.theme-control span { color:var(--ink); }
-
-.theme-switch {
-  position:relative;
-  display:inline-block;
-  width:44px;
-  height:24px;
-  flex-shrink:0;
+.theme-control label {
+  color:var(--ink);
+  font-weight:650;
 }
 
-.theme-switch input {
-  opacity:0;
-  width:0;
-  height:0;
+.theme-control select {
+  flex:1;
+  min-width:0;
+  max-width:230px;
+  padding:9px 10px;
+  border-radius:8px;
+  border:1px solid var(--accent);
+  background:var(--bg);
+  color:var(--ink);
+  font:inherit;
+  cursor:pointer;
   margin:0;
 }
 
-.theme-slider {
-  position:absolute;
-  cursor:pointer;
-  inset:0;
-  background:#777;
-  border-radius:30px;
-  transition:.2s;
-}
-
-.theme-slider:before {
-  content:"";
-  position:absolute;
-  width:18px;
-  height:18px;
-  left:3px;
-  top:3px;
-  background:white;
-  border-radius:50%;
-  transition:.2s;
-}
-
-.theme-switch input:checked + .theme-slider {
-  background:var(--accent);
-}
-
-.theme-switch input:checked + .theme-slider:before {
-  transform:translateX(20px);
-  background:white;
-}
-
-.theme-switch input:focus-visible + .theme-slider {
-  outline:2px solid var(--ink);
-  outline-offset:3px;
+.theme-control select:focus {
+  outline:2px solid var(--accent);
+  outline-offset:2px;
 }
 
 .album {
@@ -259,7 +231,7 @@ input:focus {
 
 .directory-card:hover {
   border-color:var(--accent);
-  background:#303238;
+  background:var(--card);
 }
 
 .directory-card b {
@@ -308,6 +280,13 @@ input:focus {
   .theme-control {
     padding:8px 10px;
     margin:10px 0;
+    font-size:12px;
+    gap:8px;
+  }
+
+  .theme-control select {
+    max-width:62%;
+    padding:8px 6px;
     font-size:12px;
   }
 
@@ -467,11 +446,19 @@ input:focus {
 </div>
 
 <div class="theme-control">
-  <span>Default colors</span>
-  <label class="theme-switch">
-    <input type="checkbox" id="themeToggle" aria-label="Toggle default colors">
-    <span class="theme-slider"></span>
-  </label>
+  <label for="themeSelect">Album theme</label>
+  <select id="themeSelect" aria-label="Choose an album theme">
+    <option value="donttap">DON'T TAP THE GLASS</option>
+    <option value="chromakopia">CHROMAKOPIA</option>
+    <option value="estate">The Estate Sale</option>
+    <option value="cmiygl">CALL ME IF YOU GET LOST</option>
+    <option value="igor">IGOR</option>
+    <option value="flowerboy">Flower Boy</option>
+    <option value="cherrybomb">Cherry Bomb</option>
+    <option value="wolf">Wolf</option>
+    <option value="goblin">Goblin</option>
+    <option value="bastard">Bastard</option>
+  </select>
 </div>
 
 <div class="links">
@@ -512,24 +499,156 @@ input:focus {
 <script>
 let allItems = [];
 let activeTab = "all";
-let albumTheme = null;
 
-const defaultTheme = {
-  bg:"#232428",
-  card:"#2b2d31",
-  accent:"#5865f2",
-  accent2:"#b5bac1",
-  ink:"#f2f3f5",
-  onaccent:"#ffffff"
+const themes = {
+  donttap: {
+    bg:"#171717",
+    card:"#292929",
+    accent:"#e9e2d0",
+    accent2:"#aaa397",
+    ink:"#f5f1e8",
+    onaccent:"#171717",
+    palette:["#171717","#292929","#e9e2d0","#aaa397","#f5f1e8"]
+  },
+
+  chromakopia: {
+    bg:"#142b23",
+    card:"#1d4033",
+    accent:"#a9d49a",
+    accent2:"#b5c9a9",
+    ink:"#eff4df",
+    onaccent:"#142b23",
+    palette:["#142b23","#1d4033","#a9d49a","#b5c9a9","#eff4df"]
+  },
+
+  estate: {
+    bg:"#172b43",
+    card:"#243d5b",
+    accent:"#e2b75c",
+    accent2:"#b5c6d8",
+    ink:"#f4f0e5",
+    onaccent:"#172b43",
+    palette:["#172b43","#243d5b","#e2b75c","#b5c6d8","#f4f0e5"]
+  },
+
+  cmiygl: {
+    bg:"#172b43",
+    card:"#263e5b",
+    accent:"#e5bd62",
+    accent2:"#b7c7d9",
+    ink:"#f5f0e5",
+    onaccent:"#172b43",
+    palette:["#172b43","#263e5b","#e5bd62","#b7c7d9","#f5f0e5"]
+  },
+
+  igor: {
+    bg:"#d7a5ad",
+    card:"#e7bac1",
+    accent:"#e85b91",
+    accent2:"#754d60",
+    ink:"#38242d",
+    onaccent:"#ffffff",
+    palette:["#d7a5ad","#e7bac1","#e85b91","#754d60","#38242d"]
+  },
+
+  flowerboy: {
+    bg:"#f2c94c",
+    card:"#f8df83",
+    accent:"#e58aaf",
+    accent2:"#795d3d",
+    ink:"#302718",
+    onaccent:"#ffffff",
+    palette:["#f2c94c","#f8df83","#e58aaf","#795d3d","#302718"]
+  },
+
+  cherrybomb: {
+    bg:"#26191b",
+    card:"#402326",
+    accent:"#ed3945",
+    accent2:"#e7a0a1",
+    ink:"#fff0e8",
+    onaccent:"#ffffff",
+    palette:["#26191b","#402326","#ed3945","#e7a0a1","#fff0e8"]
+  },
+
+  wolf: {
+    bg:"#273c2b",
+    card:"#354d38",
+    accent:"#a9c88c",
+    accent2:"#c2cbb0",
+    ink:"#f0f0df",
+    onaccent:"#1c2b20",
+    palette:["#273c2b","#354d38","#a9c88c","#c2cbb0","#f0f0df"]
+  },
+
+  goblin: {
+    bg:"#18251d",
+    card:"#26362b",
+    accent:"#a6b77a",
+    accent2:"#a8b6a5",
+    ink:"#e9eee5",
+    onaccent:"#18251d",
+    palette:["#18251d","#26362b","#a6b77a","#a8b6a5","#e9eee5"]
+  },
+
+  bastard: {
+    bg:"#191919",
+    card:"#292929",
+    accent:"#b9b9b9",
+    accent2:"#858585",
+    ink:"#eeeeee",
+    onaccent:"#191919",
+    palette:["#191919","#292929","#b9b9b9","#858585","#eeeeee"]
+  }
 };
 
-let useDefaultTheme = false;
+const themeSelect = document.getElementById("themeSelect");
+
+let selectedTheme = "donttap";
 
 try {
-  useDefaultTheme = localStorage.getItem("tylerHubDefaultTheme") === "true";
-} catch (error) {
-  useDefaultTheme = false;
+  const savedTheme = localStorage.getItem("tylerHubAlbumTheme");
+  if (savedTheme && themes[savedTheme]) {
+    selectedTheme = savedTheme;
+  }
+} catch (error) {}
+
+themeSelect.value = selectedTheme;
+
+function renderStripe(colors) {
+  const stripe = document.getElementById("stripe");
+  stripe.textContent = "";
+
+  colors.forEach(color => {
+    const part = document.createElement("div");
+    part.style.backgroundColor = color;
+    stripe.appendChild(part);
+  });
 }
+
+function applyTheme() {
+  const theme = themes[selectedTheme];
+  const style = document.documentElement.style;
+
+  ["bg","card","accent","accent2","ink","onaccent"].forEach(key => {
+    style.setProperty("--" + key, theme[key]);
+  });
+
+  document.querySelector('meta[name="theme-color"]')
+    .setAttribute("content", theme.bg);
+
+  renderStripe(theme.palette);
+}
+
+themeSelect.addEventListener("change", () => {
+  selectedTheme = themeSelect.value;
+
+  try {
+    localStorage.setItem("tylerHubAlbumTheme", selectedTheme);
+  } catch (error) {}
+
+  applyTheme();
+});
 
 const directories = {
   reddit: [
@@ -577,60 +696,6 @@ const directories = {
     }
   ]
 };
-
-function renderStripe(colors) {
-  const stripe = document.getElementById("stripe");
-  stripe.textContent = "";
-
-  const usable = Array.isArray(colors)
-    ? colors.filter(c => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c))
-    : [];
-
-  const finalColors = usable.length ? usable : [
-    defaultTheme.bg, defaultTheme.card, defaultTheme.accent,
-    defaultTheme.accent2, defaultTheme.ink
-  ];
-
-  finalColors.forEach(color => {
-    const part = document.createElement("div");
-    part.style.backgroundColor = color;
-    stripe.appendChild(part);
-  });
-}
-
-function applyTheme() {
-  const theme = useDefaultTheme ? defaultTheme : (albumTheme || defaultTheme);
-  const style = document.documentElement.style;
-
-  Object.keys(defaultTheme).forEach(key => {
-    style.setProperty("--" + key, theme[key] || defaultTheme[key]);
-  });
-
-  document.querySelector('meta[name="theme-color"]')
-    .setAttribute("content", theme.bg || defaultTheme.bg);
-
-  if (useDefaultTheme || !albumTheme) {
-    renderStripe([
-      "#232428", "#2b2d31", "#5865f2", "#b5bac1", "#f2f3f5"
-    ]);
-  } else {
-    renderStripe(albumTheme.palette?.length ? albumTheme.palette : [
-      albumTheme.bg, albumTheme.card, albumTheme.accent,
-      albumTheme.accent2, albumTheme.ink
-    ]);
-  }
-}
-
-const themeToggle = document.getElementById("themeToggle");
-themeToggle.checked = useDefaultTheme;
-
-themeToggle.addEventListener("change", () => {
-  useDefaultTheme = themeToggle.checked;
-  try {
-    localStorage.setItem("tylerHubDefaultTheme", String(useDefaultTheme));
-  } catch (error) {}
-  applyTheme();
-});
 
 function getCategory(item) {
   const type = String(item.type || item.category || "").toLowerCase();
@@ -763,6 +828,8 @@ document.getElementById("tabs").addEventListener("click", event => {
   document.getElementById(id).addEventListener("input", render);
 });
 
+applyTheme();
+
 fetch("data.json?t=" + Date.now())
 .then(response => {
   if (!response.ok) throw new Error("Could not load data");
@@ -772,16 +839,6 @@ fetch("data.json?t=" + Date.now())
   const album = data.album;
 
   if (album) {
-    albumTheme = {
-      bg:album.bg,
-      card:album.card,
-      accent:album.accent,
-      accent2:album.accent2,
-      ink:album.ink,
-      onaccent:album.onaccent,
-      palette:album.palette || []
-    };
-
     if (album.art) {
       document.getElementById("img").src = album.art;
       document.getElementById("an").textContent = album.name || "";
@@ -789,7 +846,6 @@ fetch("data.json?t=" + Date.now())
     }
   }
 
-  applyTheme();
   allItems = data.items || [];
 
   document.getElementById("updated").textContent =
@@ -798,7 +854,6 @@ fetch("data.json?t=" + Date.now())
   render();
 })
 .catch(() => {
-  applyTheme();
   document.getElementById("results").textContent =
     "Couldn't load data. Check that the GitHub workflow has run.";
 });
