@@ -1,10 +1,12 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14110c">
 <title>Tyler Hub</title>
+
 <style>
 :root {
   --bg:#14110c;
@@ -14,7 +16,11 @@
   --ink:#f5efe0;
   --onaccent:#14110c;
 }
-* { box-sizing:border-box; }
+
+* {
+  box-sizing:border-box;
+}
+
 body {
   font-family:system-ui,sans-serif;
   max-width:760px;
@@ -23,14 +29,28 @@ body {
   background:var(--bg);
   color:var(--ink);
 }
+
 #stripe {
   display:flex;
   height:9px;
   margin:0 -16px 18px;
 }
-#stripe div { flex:1; }
-h1 { color:var(--accent); margin:0; font-size:30px; }
-.subtitle { color:var(--accent2); margin:2px 0 16px; }
+
+#stripe div {
+  flex:1;
+}
+
+h1 {
+  color:var(--accent);
+  margin:0;
+  font-size:30px;
+}
+
+.subtitle {
+  color:var(--accent2);
+  margin:2px 0 16px;
+}
+
 .album {
   display:none;
   gap:12px;
@@ -41,9 +61,23 @@ h1 { color:var(--accent); margin:0; font-size:30px; }
   padding:10px;
   margin:14px 0;
 }
-.album img { width:65px;height:65px;border-radius:8px; }
-.album small { display:block;color:var(--accent2); }
-.links { margin:14px 0; }
+
+.album img {
+  width:65px;
+  height:65px;
+  border-radius:8px;
+  object-fit:cover;
+}
+
+.album small {
+  display:block;
+  color:var(--accent2);
+}
+
+.links {
+  margin:14px 0;
+}
+
 .links a {
   display:inline-block;
   background:var(--accent);
@@ -54,7 +88,13 @@ h1 { color:var(--accent); margin:0; font-size:30px; }
   text-decoration:none;
   font-weight:650;
 }
-#updated { color:var(--accent2);font-size:12px;margin:16px 0; }
+
+#updated {
+  color:var(--accent2);
+  font-size:12px;
+  margin:16px 0;
+}
+
 .searchbox {
   background:var(--card);
   border:1px solid var(--accent);
@@ -62,6 +102,7 @@ h1 { color:var(--accent); margin:0; font-size:30px; }
   padding:12px;
   margin:15px 0;
 }
+
 input {
   width:100%;
   padding:11px;
@@ -72,11 +113,13 @@ input {
   font:inherit;
   margin-bottom:9px;
 }
+
 .dates {
   display:grid;
   grid-template-columns:1fr 1fr;
   gap:8px;
 }
+
 .tabs {
   display:flex;
   gap:7px;
@@ -84,6 +127,7 @@ input {
   padding:3px 0 12px;
   scrollbar-width:thin;
 }
+
 .tab {
   flex-shrink:0;
   border:1px solid var(--accent);
@@ -94,12 +138,19 @@ input {
   font:inherit;
   cursor:pointer;
 }
+
 .tab.active {
   background:var(--accent);
   color:var(--onaccent);
   font-weight:700;
 }
-#count { color:var(--accent2);font-size:12px;margin:4px 0 8px; }
+
+#count {
+  color:var(--accent2);
+  font-size:12px;
+  margin:4px 0 8px;
+}
+
 #results a {
   display:block;
   padding:14px 4px;
@@ -107,12 +158,17 @@ input {
   color:var(--ink);
   text-decoration:none;
 }
-#results a:hover { background:var(--card); }
+
+#results a:hover {
+  background:var(--card);
+}
+
 #results small {
   display:block;
   color:var(--accent2);
   margin-top:5px;
 }
+
 .empty {
   padding:24px 10px;
   text-align:center;
@@ -121,6 +177,7 @@ input {
   border-radius:12px;
   margin-top:10px;
 }
+
 .directory-card {
   display:block;
   background:var(--card);
@@ -131,31 +188,174 @@ input {
   color:var(--ink);
   text-decoration:none;
 }
+
 .directory-card:hover {
   border-width:2px;
   background:var(--card);
 }
+
 .directory-card b {
   display:block;
   color:var(--accent);
   margin-bottom:4px;
 }
+
 .directory-card small {
   display:block;
   color:var(--accent2);
   margin-top:5px;
 }
+
 .directory-note {
   color:var(--accent2);
   font-size:12px;
   margin:8px 0 12px;
 }
-@media(max-width:430px) {
-  h1 { font-size:26px; }
-  .dates { grid-template-columns:1fr; }
+
+/* MOBILE LAYOUT */
+@media (max-width:600px) {
+  body {
+    padding:0 12px 20px;
+    padding-bottom:calc(20px + env(safe-area-inset-bottom));
+  }
+
+  #stripe {
+    height:6px;
+    margin:0 -12px 12px;
+  }
+
+  h1 {
+    font-size:25px;
+    line-height:1.15;
+  }
+
+  .subtitle {
+    font-size:13px;
+    margin:3px 0 10px;
+  }
+
+  .album {
+    gap:9px;
+    padding:8px;
+    margin:10px 0;
+    border-width:1px;
+    border-radius:11px;
+  }
+
+  .album img {
+    width:52px;
+    height:52px;
+    border-radius:7px;
+  }
+
+  .album b {
+    font-size:13px;
+  }
+
+  .album small {
+    font-size:11px;
+  }
+
+  .links {
+    display:flex;
+    gap:6px;
+    margin:10px 0;
+  }
+
+  .links a {
+    flex:1;
+    text-align:center;
+    padding:8px 5px;
+    margin:0;
+    font-size:12px;
+    border-radius:8px;
+  }
+
+  #updated {
+    font-size:10px;
+    margin:10px 0;
+  }
+
+  .searchbox {
+    padding:9px;
+    margin:10px 0;
+    border-radius:10px;
+  }
+
+  input {
+    padding:9px;
+    margin-bottom:7px;
+    font-size:14px;
+    min-width:0;
+  }
+
+  .dates {
+    grid-template-columns:1fr 1fr;
+    gap:6px;
+  }
+
+  .tabs {
+    gap:5px;
+    padding:2px 0 9px;
+    margin:0 -2px;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  .tabs::-webkit-scrollbar {
+    display:none;
+  }
+
+  .tab {
+    padding:8px 11px;
+    font-size:12px;
+    border-radius:8px;
+  }
+
+  #count {
+    font-size:11px;
+    margin:3px 0 5px;
+  }
+
+  #results a {
+    padding:11px 5px;
+    font-size:14px;
+    line-height:1.35;
+  }
+
+  #results small {
+    font-size:10px;
+    margin-top:4px;
+  }
+
+  .directory-card {
+    padding:11px;
+    margin:7px 0;
+    border-radius:10px;
+    font-size:13px;
+  }
+
+  .directory-card b {
+    font-size:13px;
+  }
+
+  .directory-card small {
+    font-size:10px;
+  }
+
+  .directory-note {
+    font-size:11px;
+    line-height:1.4;
+  }
+
+  .empty {
+    padding:18px 10px;
+    font-size:13px;
+  }
 }
 </style>
 </head>
+
 <body>
 
 <div id="stripe"></div>
@@ -205,7 +405,7 @@ input {
 let allItems = [];
 let activeTab = "all";
 
-// These are useful links, not automatically collected posts.
+// Useful links, not automatically collected posts.
 const directories = {
   reddit: [
     {
@@ -256,6 +456,7 @@ const directories = {
 
 function getCategory(item) {
   const type = String(item.type || item.category || "").toLowerCase();
+
   const text = (
     (item.title || "") + " " +
     (item.source || "") + " " +
@@ -264,21 +465,28 @@ function getCategory(item) {
 
   if (type.includes("youtube") || type.includes("video"))
     return "youtube";
+
   if (type.includes("reddit"))
     return "reddit";
+
   if (type.includes("tour"))
     return "tours";
+
   if (type.includes("social"))
     return "social";
+
   if (type.includes("news"))
     return "news";
 
   if (text.includes("youtube.com") || text.includes("youtu.be"))
     return "youtube";
+
   if (text.includes("reddit.com") || text.includes("reddit"))
     return "reddit";
+
   if (/tour|concert|ticket|live show|festival/.test((item.title || "").toLowerCase()))
     return "tours";
+
   if (text.includes("instagram.com") || text.includes("x.com"))
     return "social";
 
@@ -302,9 +510,11 @@ function showDirectory(tab) {
 
   const note = document.createElement("p");
   note.className = "directory-note";
+
   note.textContent = tab === "reddit"
     ? "Open these links to browse live Reddit discussions. These are search shortcuts, not collected Reddit posts."
     : "Open these links to view Tyler's profiles and updates. These are profile links, not collected social posts.";
+
   box.appendChild(note);
 
   if (!filtered.length) {
@@ -380,6 +590,7 @@ function render() {
     message.className = "empty";
     message.textContent =
       "No matching items found. Try another search or date range.";
+
     box.appendChild(message);
     return;
   }
@@ -394,6 +605,7 @@ function render() {
     a.textContent = item.title || "Untitled";
 
     const small = document.createElement("small");
+
     small.textContent =
       (item.source || getCategory(item)) + " • " +
       (item.ts ? new Date(Number(item.ts)*1000).toLocaleDateString() : "");
@@ -458,5 +670,6 @@ fetch("data.json?t=" + Date.now())
     "Couldn't load data. Check that the GitHub workflow has run.";
 });
 </script>
+
 </body>
 </html>
