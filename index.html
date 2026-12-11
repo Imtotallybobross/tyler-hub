@@ -1,67 +1,328 @@
+
 <!DOCTYPE html>
-<html><head><meta charset="utf-8">
+<html>
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tyler Hub</title>
 <style>
-:root{--bg:#14110c;--card:#1f1a12;--accent:#ff8a3d;--accent2:#f5efe0;--ink:#f5efe0;--onaccent:#14110c}
-body{font-family:system-ui,sans-serif;max-width:600px;margin:0 auto;padding:0 16px 24px;background:var(--bg);color:var(--ink)}
-#stripe{display:flex;height:10px;margin:0 -16px 16px}
-#stripe div{flex:1}
-h1{color:var(--accent);margin:0 0 4px}
-.album{display:none;gap:12px;align-items:center;background:var(--card);border:2px solid var(--accent);border-radius:14px;padding:10px;margin:12px 0}
-.album img{width:64px;height:64px;border-radius:8px}
-.album small{color:var(--accent2);display:block}
-.b a{display:inline-block;background:var(--accent);color:var(--onaccent);border-radius:10px;padding:8px 14px;margin:0 6px 6px 0;text-decoration:none;font-weight:600}
-#u{color:var(--accent2)}
-#l a{display:block;padding:12px 0;border-bottom:1px solid var(--accent);text-decoration:none;color:var(--ink)}
-#l small{color:var(--accent2);display:block}
-</style></head>
+:root {
+  --bg:#14110c;
+  --card:#1f1a12;
+  --accent:#ff8a3d;
+  --accent2:#f5efe0;
+  --ink:#f5efe0;
+  --onaccent:#14110c;
+}
+* { box-sizing:border-box; }
+body {
+  font-family:system-ui,sans-serif;
+  max-width:760px;
+  margin:0 auto;
+  padding:0 16px 35px;
+  background:var(--bg);
+  color:var(--ink);
+}
+#stripe {
+  display:flex;
+  height:9px;
+  margin:0 -16px 18px;
+}
+#stripe div { flex:1; }
+h1 { color:var(--accent); margin:0; font-size:30px; }
+.subtitle { color:var(--accent2); margin:2px 0 16px; }
+.album {
+  display:none;
+  gap:12px;
+  align-items:center;
+  background:var(--card);
+  border:2px solid var(--accent);
+  border-radius:14px;
+  padding:10px;
+  margin:14px 0;
+}
+.album img { width:65px;height:65px;border-radius:8px; }
+.album small { display:block;color:var(--accent2); }
+.links { margin:14px 0; }
+.links a {
+  display:inline-block;
+  background:var(--accent);
+  color:var(--onaccent);
+  border-radius:9px;
+  padding:8px 12px;
+  margin:0 5px 5px 0;
+  text-decoration:none;
+  font-weight:650;
+}
+#updated { color:var(--accent2);font-size:12px;margin:16px 0; }
+.searchbox {
+  background:var(--card);
+  border:1px solid var(--accent);
+  border-radius:12px;
+  padding:12px;
+  margin:15px 0;
+}
+input {
+  width:100%;
+  padding:11px;
+  border-radius:8px;
+  border:1px solid var(--accent);
+  background:var(--bg);
+  color:var(--ink);
+  font:inherit;
+  margin-bottom:9px;
+}
+.dates {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+.tabs {
+  display:flex;
+  gap:7px;
+  overflow-x:auto;
+  padding:3px 0 12px;
+  scrollbar-width:thin;
+}
+.tab {
+  flex-shrink:0;
+  border:1px solid var(--accent);
+  border-radius:9px;
+  padding:9px 13px;
+  background:var(--card);
+  color:var(--ink);
+  font:inherit;
+  cursor:pointer;
+}
+.tab.active {
+  background:var(--accent);
+  color:var(--onaccent);
+  font-weight:700;
+}
+#count { color:var(--accent2);font-size:12px;margin:4px 0 8px; }
+#results a {
+  display:block;
+  padding:14px 4px;
+  border-bottom:1px solid var(--accent);
+  color:var(--ink);
+  text-decoration:none;
+}
+#results a:hover { background:var(--card); }
+#results small {
+  display:block;
+  color:var(--accent2);
+  margin-top:5px;
+}
+.empty {
+  padding:24px 10px;
+  text-align:center;
+  color:var(--accent2);
+  background:var(--card);
+  border-radius:12px;
+  margin-top:10px;
+}
+@media(max-width:430px) {
+  h1 { font-size:26px; }
+  .dates { grid-template-columns:1fr; }
+}
+</style>
+</head>
 <body>
+
 <div id="stripe"></div>
+
 <h1>Tyler Hub</h1>
+<p class="subtitle">Everything Tyler. All in one place.</p>
+
 <div class="album" id="album">
-<img id="img" alt="">
-<div><small>Latest album</small><b id="an"></b></div>
+  <img id="img" alt="Latest album cover">
+  <div>
+    <small>Latest album</small>
+    <b id="an"></b>
+  </div>
 </div>
-<div class="b">
-<a href="https://x.com/tylerthecreator">X</a>
-<a href="https://www.instagram.com/feliciathegoat/">Instagram</a>
-<a href="https://www.bandsintown.com/Tyler+the+Creator">Tour dates</a>
+
+<div class="links">
+  <a href="https://x.com/tylerthecreator">X</a>
+  <a href="https://www.instagram.com/feliciathegoat/">Instagram</a>
+  <a href="https://www.bandsintown.com/Tyler+the+Creator">Tour dates</a>
 </div>
-<p id="u"></p>
-<div id="l">Loading...</div>
+
+<p id="updated">Loading...</p>
+
+<div class="searchbox">
+  <input id="search" type="search"
+    placeholder="Search Tyler news, videos, posts...">
+
+  <div class="dates">
+    <input id="from" type="date" aria-label="From date">
+    <input id="to" type="date" aria-label="To date">
+  </div>
+</div>
+
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-tab="all">All</button>
+  <button class="tab" data-tab="news">News</button>
+  <button class="tab" data-tab="youtube">YouTube</button>
+  <button class="tab" data-tab="reddit">Reddit</button>
+  <button class="tab" data-tab="tours">Tours</button>
+  <button class="tab" data-tab="social">Social</button>
+</nav>
+
+<p id="count"></p>
+<div id="results">Loading...</div>
+
 <script>
-fetch("data.json?t=" + Date.now()).then(function(r){return r.json()}).then(function(d){
-  var al = d.album;
-  if (al) {
-    var s = document.documentElement.style;
-    ["bg","card","accent","accent2","ink","onaccent"].forEach(function(k){
-      if (al[k]) s.setProperty("--" + k, al[k]);
-    });
-    var st = document.getElementById("stripe");
-    (al.palette || []).forEach(function(c){
-      var x = document.createElement("div");
-      x.style.background = c;
-      st.appendChild(x);
-    });
-    document.getElementById("img").src = al.art;
-    document.getElementById("an").textContent = al.name;
-    document.getElementById("album").style.display = "flex";
-  }
-  document.getElementById("u").textContent = "Updated " + new Date(d.updated).toLocaleString();
-  var box = document.getElementById("l");
+let allItems = [];
+let activeTab = "all";
+
+function getCategory(item) {
+  const type = String(item.type || item.category || "").toLowerCase();
+  const text = (
+    (item.title || "") + " " +
+    (item.source || "") + " " +
+    (item.link || "")
+  ).toLowerCase();
+
+  if (type.includes("youtube") || type.includes("video"))
+    return "youtube";
+  if (type.includes("reddit"))
+    return "reddit";
+  if (type.includes("tour"))
+    return "tours";
+  if (type.includes("social"))
+    return "social";
+  if (type.includes("news"))
+    return "news";
+
+  if (text.includes("youtube.com") || text.includes("youtu.be"))
+    return "youtube";
+  if (text.includes("reddit.com") || text.includes("reddit"))
+    return "reddit";
+  if (/tour|concert|ticket|live show|festival/.test(item.title.toLowerCase()))
+    return "tours";
+  if (text.includes("instagram.com") || text.includes("x.com"))
+    return "social";
+
+  return "news";
+}
+
+function render() {
+  const query = document.getElementById("search").value.toLowerCase().trim();
+  const from = document.getElementById("from").value;
+  const to = document.getElementById("to").value;
+
+  const filtered = allItems.filter(item => {
+    const category = getCategory(item);
+    const title = item.title || "";
+    const source = item.source || "";
+    const link = item.link || "";
+    const date = new Date(Number(item.ts) * 1000);
+
+    if (activeTab !== "all" && category !== activeTab)
+      return false;
+
+    if (query && !(title + " " + source + " " + link)
+      .toLowerCase().includes(query))
+      return false;
+
+    if (from && date < new Date(from + "T00:00:00"))
+      return false;
+
+    if (to && date >= new Date(to + "T00:00:00"))
+      return false;
+
+    return true;
+  });
+
+  document.getElementById("count").textContent =
+    filtered.length + " results";
+
+  const box = document.getElementById("results");
   box.textContent = "";
-  d.items.forEach(function(i){
-    var a = document.createElement("a");
-    a.href = i.link;
-    a.textContent = i.title;
-    var s2 = document.createElement("small");
-    s2.textContent = i.source;
-    a.appendChild(s2);
+
+  if (!filtered.length) {
+    const message = document.createElement("div");
+    message.className = "empty";
+    message.textContent =
+      "No matching items found. Try another search or date range.";
+    box.appendChild(message);
+    return;
+  }
+
+  filtered.sort((a,b) => Number(b.ts) - Number(a.ts));
+
+  filtered.forEach(item => {
+    const a = document.createElement("a");
+    a.href = item.link;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = item.title || "Untitled";
+
+    const small = document.createElement("small");
+    small.textContent =
+      (item.source || getCategory(item)) + " • " +
+      (item.ts ? new Date(Number(item.ts)*1000).toLocaleDateString() : "");
+
+    a.appendChild(small);
     box.appendChild(a);
   });
-}).catch(function(){
-  document.getElementById("l").textContent = "No data yet. Run the workflow once.";
+}
+
+document.getElementById("tabs").addEventListener("click", event => {
+  const button = event.target.closest("[data-tab]");
+  if (!button) return;
+
+  activeTab = button.dataset.tab;
+
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.classList.toggle("active", tab === button);
+  });
+
+  render();
+});
+
+["search","from","to"].forEach(id => {
+  document.getElementById(id).addEventListener("input", render);
+});
+
+fetch("data.json?t=" + Date.now())
+.then(response => {
+  if (!response.ok) throw new Error("Could not load data");
+  return response.json();
+})
+.then(data => {
+  const album = data.album;
+
+  if (album) {
+    const style = document.documentElement.style;
+
+    ["bg","card","accent","accent2","ink","onaccent"].forEach(key => {
+      if (album[key]) style.setProperty("--" + key, album[key]);
+    });
+
+    (album.palette || []).forEach(color => {
+      const part = document.createElement("div");
+      part.style.background = color;
+      document.getElementById("stripe").appendChild(part);
+    });
+
+    document.getElementById("img").src = album.art;
+    document.getElementById("an").textContent = album.name;
+    document.getElementById("album").style.display = "flex";
+  }
+
+  allItems = data.items || [];
+
+  document.getElementById("updated").textContent =
+    "Last updated: " + new Date(data.updated).toLocaleString();
+
+  render();
+})
+.catch(() => {
+  document.getElementById("results").textContent =
+    "Couldn't load data. Check that the GitHub workflow has run.";
 });
 </script>
-</body></html>
+</body>
+</html>
