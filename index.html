@@ -468,6 +468,12 @@ const baseTheme = {
 // Backup themes, used only until the checker has saved the real cover colors
 const fallbackThemes = [
   {
+    name:"DON'T TAP THE GLASS", year:"2025",
+    art:"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/9e/2b/93/9e2b93b7-43a9-e814-e0ae-c55a1b7e17d6/196873463513.jpg/300x300bb.jpg",
+    bg:"#fbf9f3", card:"#ecebe5", accent:"#942627", accent2:"#8f6a51", ink:"#111111", onaccent:"#ffffff",
+    palette:["#fbf9f3", "#942627", "#8f6a51", "#503434", "#cab4ac"]
+  },
+  {
     name:"CHROMAKOPIA", year:"2024",
     bg:"#0c0e0c", card:"#161a16", accent:"#1f9d55", accent2:"#c9c6b0", ink:"#eeeadb", onaccent:"#ffffff",
     palette:["#0c0e0c", "#1f9d55", "#c9c6b0", "#6b6f66", "#eeeadb"]
@@ -508,7 +514,7 @@ let themes = fallbackThemes;
 let selectedAlbum = "";
 
 try {
-  selectedAlbum = localStorage.getItem("tylerHubAlbum") || "";
+  selectedAlbum = localStorage.getItem("tylerHubAlbum2") || "";
 } catch (error) {
   selectedAlbum = "";
 }
@@ -580,7 +586,9 @@ function renderStripe(colors) {
 }
 
 function currentTheme() {
-  return themes.find(t => t.name === selectedAlbum) || themes[0] || baseTheme;
+  return themes.find(t => t.name === selectedAlbum) ||
+    themes.find(t => t.name.toUpperCase().includes("TAP THE GLASS")) ||
+    themes[0] || baseTheme;
 }
 
 function updateAlbumCard(theme) {
@@ -641,7 +649,7 @@ function buildPicker() {
 document.getElementById("albumPick").addEventListener("change", event => {
   selectedAlbum = event.target.value;
   try {
-    localStorage.setItem("tylerHubAlbum", selectedAlbum);
+    localStorage.setItem("tylerHubAlbum2", selectedAlbum);
   } catch (error) {}
   applyTheme();
 });
