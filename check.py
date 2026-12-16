@@ -1,4 +1,3 @@
-
 import io, json, os, colorsys, urllib.request, urllib.parse
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
@@ -138,7 +137,7 @@ def pick_theme(url):
         "palette": [to_hex(c) for c in palette],
     }
 
-def latest_album():
+def all_albums():
     url = "https://itunes.apple.com/search?term=Tyler%20the%20Creator&entity=album&attribute=artistTerm&limit=200"
     res = json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30))["results"]
     ok = []
@@ -149,10 +148,21 @@ def latest_album():
         if artist == "tyler the creator" and not bad and r.get("releaseDate"):
             ok.append(r)
     ok.sort(key=lambda r: r["releaseDate"], reverse=True)
-    r = ok[0]
-    art = r["artworkUrl100"].replace("100x100bb", "300x300bb")
-    out = {"name": r["collectionName"], "art": art}
-    out.update(pick_theme(art))
+    out, done = [], set()
+    for r in ok:
+        key = r["collectionName"].split(" (")[0].split(" [")[0].strip().lower()
+        if key in done:
+            continue
+        done.add(key)
+        art = r["artworkUrl100"].replace("100x100bb", "300x300bb")
+        try:
+            a = {"name": r["collectionName"], "year": r["releaseDate"][:4], "art": art}
+            a.update(pick_theme(art))
+            out.append(a)
+        except Exception as e:
+            print("theme failed", r["collectionName"], e)
+        if len(out) == 12:
+            break
     return out
 
 data, first = load()
@@ -180,11 +190,13 @@ for it in fetch_youtube():
 for it in new[:5]:
     notify(it)
 
-album = data.get("album")
+# Get every album and its colors
+albums = data.get("albums", [])
 try:
-    album = latest_album()
+    albums = all_albums() or albums
 except Exception as e:
     print("album failed", e)
+album = albums[0] if albums else data.get("album")
 
 # Keep old news and YouTube videos
 old = [
@@ -199,6 +211,7 @@ allseen = (data["seen"] + [i["link"] for i in new])[-600:]
 json.dump({
     "updated": datetime.now(timezone.utc).isoformat(),
     "album": album,
+    "albums": albums,
     "seen": allseen,
     "items": items
 }, open("data.json", "w"))
