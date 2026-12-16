@@ -113,6 +113,17 @@ h1 {
   outline-offset:3px;
 }
 
+.album-picker {
+  width:100%;
+  padding:11px;
+  border-radius:10px;
+  border:1px solid var(--accent);
+  background:var(--card);
+  color:var(--ink);
+  font:inherit;
+  margin:0 0 12px;
+}
+
 .album {
   display:none;
   gap:12px;
@@ -210,7 +221,7 @@ input:focus {
 .tab.active {
   background:var(--accent);
   border-color:var(--accent);
-  color:white;
+  color:var(--onaccent);
   font-weight:700;
 }
 
@@ -258,7 +269,7 @@ input:focus {
 
 .directory-card:hover {
   border-color:var(--accent);
-  background:#303238;
+  background:var(--card);
 }
 
 .directory-card b {
@@ -308,6 +319,12 @@ input:focus {
     padding:8px 10px;
     margin:10px 0;
     font-size:12px;
+  }
+
+  .album-picker {
+    padding:9px;
+    font-size:13px;
+    margin-bottom:10px;
   }
 
   .album {
@@ -458,9 +475,9 @@ input:focus {
 <p class="subtitle">Everything Tyler. All in one place.</p>
 
 <div class="album" id="album">
-  <img id="img" alt="Latest album cover">
+  <img id="img" alt="Album cover">
   <div>
-    <small>Latest album</small>
+    <small id="albumLabel">Latest album</small>
     <b id="an"></b>
   </div>
 </div>
@@ -472,6 +489,8 @@ input:focus {
     <span class="theme-slider"></span>
   </label>
 </div>
+
+<select id="albumPick" class="album-picker" aria-label="Choose an album theme"></select>
 
 <div class="links">
   <a href="https://x.com/tylerthecreator" target="_blank" rel="noopener noreferrer">X</a>
@@ -509,9 +528,15 @@ input:focus {
 <div id="results">Loading...</div>
 
 <script>
+window.onerror = function (message, source, line) {
+  document.getElementById("updated").textContent =
+    "Error: " + message + " (line " + line + ")";
+};
+
 let allItems = [];
 let activeTab = "all";
 let albumTheme = null;
+let latestAlbum = null;
 
 const defaultTheme = {
   bg:"#232428",
@@ -522,12 +547,55 @@ const defaultTheme = {
   onaccent:"#ffffff"
 };
 
+const defaultStripe = ["#232428", "#2b2d31", "#5865f2", "#b5bac1", "#f2f3f5"];
+
+const albumThemes = [
+  {
+    name:"CHROMAKOPIA", year:2024,
+    bg:"#1b1612", card:"#26201a", accent:"#e8742a", accent2:"#cdbfa6", ink:"#f3ead9", onaccent:"#1a1a1a",
+    palette:["#1b1612", "#26201a", "#e8742a", "#cdbfa6", "#f3ead9"]
+  },
+  {
+    name:"CALL ME IF YOU GET LOST", year:2021,
+    bg:"#f2e8d5", card:"#e8dcc3", accent:"#1f6f8b", accent2:"#c8553d", ink:"#1b1b1b", onaccent:"#ffffff",
+    palette:["#f2e8d5", "#e8dcc3", "#1f6f8b", "#c8553d", "#1b1b1b"]
+  },
+  {
+    name:"IGOR", year:2019,
+    bg:"#f5c6d8", card:"#ecb4ca", accent:"#141414", accent2:"#8a4a63", ink:"#141414", onaccent:"#f5c6d8",
+    palette:["#f5c6d8", "#ecb4ca", "#e8c97a", "#8a4a63", "#141414"]
+  },
+  {
+    name:"FLOWER BOY", year:2017,
+    bg:"#f7d44a", card:"#efc834", accent:"#1b4f9c", accent2:"#7a5a00", ink:"#1a1a1a", onaccent:"#ffffff",
+    palette:["#f7d44a", "#efc834", "#1b4f9c", "#7a5a00", "#1a1a1a"]
+  },
+  {
+    name:"CHERRY BOMB", year:2015,
+    bg:"#b3121f", card:"#9f0f1b", accent:"#ffd23f", accent2:"#ffb3b8", ink:"#fff4f0", onaccent:"#1a1a1a",
+    palette:["#b3121f", "#9f0f1b", "#ffd23f", "#ffb3b8", "#fff4f0"]
+  },
+  {
+    name:"WOLF", year:2013,
+    bg:"#1a2b4a", card:"#223760", accent:"#ff9d3d", accent2:"#8fb8ff", ink:"#f6efe3", onaccent:"#1a1a1a",
+    palette:["#1a2b4a", "#223760", "#ff9d3d", "#8fb8ff", "#f6efe3"]
+  },
+  {
+    name:"GOBLIN", year:2011,
+    bg:"#121212", card:"#1d1d1d", accent:"#c0141c", accent2:"#9a9a9a", ink:"#eeeeee", onaccent:"#ffffff",
+    palette:["#121212", "#1d1d1d", "#c0141c", "#9a9a9a", "#eeeeee"]
+  }
+];
+
 let useDefaultTheme = false;
+let selectedAlbum = "auto";
 
 try {
   useDefaultTheme = localStorage.getItem("tylerHubDefaultTheme") === "true";
+  selectedAlbum = localStorage.getItem("tylerHubAlbum") || "auto";
 } catch (error) {
   useDefaultTheme = false;
+  selectedAlbum = "auto";
 }
 
 const directories = {
@@ -585,10 +653,7 @@ function renderStripe(colors) {
     ? colors.filter(c => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c))
     : [];
 
-  const finalColors = usable.length ? usable : [
-    defaultTheme.bg, defaultTheme.card, defaultTheme.accent,
-    defaultTheme.accent2, defaultTheme.ink
-  ];
+  const finalColors = usable.length ? usable : defaultStripe;
 
   finalColors.forEach(color => {
     const part = document.createElement("div");
@@ -597,8 +662,48 @@ function renderStripe(colors) {
   });
 }
 
+function findAlbumTheme(name) {
+  return albumThemes.find(a => a.name === name) || null;
+}
+
+function currentTheme() {
+  if (useDefaultTheme) return defaultTheme;
+  if (selectedAlbum !== "auto") {
+    const chosen = findAlbumTheme(selectedAlbum);
+    if (chosen) return chosen;
+  }
+  return albumTheme || defaultTheme;
+}
+
+function updateAlbumCard() {
+  const card = document.getElementById("album");
+  const img = document.getElementById("img");
+  const label = document.getElementById("albumLabel");
+  const name = document.getElementById("an");
+
+  const chosen = selectedAlbum !== "auto" ? findAlbumTheme(selectedAlbum) : null;
+
+  if (chosen) {
+    img.style.display = "none";
+    label.textContent = "Album theme";
+    name.textContent = chosen.name + " (" + chosen.year + ")";
+    card.style.display = "flex";
+    return;
+  }
+
+  if (latestAlbum && latestAlbum.art) {
+    img.style.display = "block";
+    img.src = latestAlbum.art;
+    label.textContent = "Latest album";
+    name.textContent = latestAlbum.name || "";
+    card.style.display = "flex";
+  } else {
+    card.style.display = "none";
+  }
+}
+
 function applyTheme() {
-  const theme = useDefaultTheme ? defaultTheme : (albumTheme || defaultTheme);
+  const theme = currentTheme();
   const style = document.documentElement.style;
 
   Object.keys(defaultTheme).forEach(key => {
@@ -608,16 +713,15 @@ function applyTheme() {
   document.querySelector('meta[name="theme-color"]')
     .setAttribute("content", theme.bg || defaultTheme.bg);
 
-  if (useDefaultTheme || !albumTheme) {
-    renderStripe([
-      "#232428", "#2b2d31", "#5865f2", "#b5bac1", "#f2f3f5"
-    ]);
+  if (theme === defaultTheme) {
+    renderStripe(defaultStripe);
   } else {
-    renderStripe(albumTheme.palette?.length ? albumTheme.palette : [
-      albumTheme.bg, albumTheme.card, albumTheme.accent,
-      albumTheme.accent2, albumTheme.ink
+    renderStripe(theme.palette && theme.palette.length ? theme.palette : [
+      theme.bg, theme.card, theme.accent, theme.accent2, theme.ink
     ]);
   }
+
+  updateAlbumCard();
 }
 
 const themeToggle = document.getElementById("themeToggle");
@@ -630,6 +734,39 @@ themeToggle.addEventListener("change", () => {
   } catch (error) {}
   applyTheme();
 });
+
+function buildPicker() {
+  const select = document.getElementById("albumPick");
+  select.textContent = "";
+
+  const auto = document.createElement("option");
+  auto.value = "auto";
+  auto.textContent = "Latest album (matches cover)";
+  select.appendChild(auto);
+
+  albumThemes.forEach(a => {
+    const option = document.createElement("option");
+    option.value = a.name;
+    option.textContent = a.name + " (" + a.year + ")";
+    select.appendChild(option);
+  });
+
+  if (selectedAlbum !== "auto" && !findAlbumTheme(selectedAlbum)) {
+    selectedAlbum = "auto";
+  }
+  select.value = selectedAlbum;
+
+  select.addEventListener("change", () => {
+    selectedAlbum = select.value;
+    useDefaultTheme = false;
+    themeToggle.checked = false;
+    try {
+      localStorage.setItem("tylerHubAlbum", selectedAlbum);
+      localStorage.setItem("tylerHubDefaultTheme", "false");
+    } catch (error) {}
+    applyTheme();
+  });
+}
 
 function getCategory(item) {
   const type = String(item.type || item.category || "").toLowerCase();
@@ -762,6 +899,9 @@ document.getElementById("tabs").addEventListener("click", event => {
   document.getElementById(id).addEventListener("input", render);
 });
 
+buildPicker();
+applyTheme();
+
 fetch("data.json?t=" + Date.now())
 .then(response => {
   if (!response.ok) throw new Error("Could not load data");
@@ -771,6 +911,7 @@ fetch("data.json?t=" + Date.now())
   const album = data.album;
 
   if (album) {
+    latestAlbum = album;
     albumTheme = {
       bg:album.bg,
       card:album.card,
@@ -780,12 +921,6 @@ fetch("data.json?t=" + Date.now())
       onaccent:album.onaccent,
       palette:album.palette || []
     };
-
-    if (album.art) {
-      document.getElementById("img").src = album.art;
-      document.getElementById("an").textContent = album.name || "";
-      document.getElementById("album").style.display = "flex";
-    }
   }
 
   applyTheme();
@@ -798,6 +933,7 @@ fetch("data.json?t=" + Date.now())
 })
 .catch(() => {
   applyTheme();
+  document.getElementById("updated").textContent = "";
   document.getElementById("results").textContent =
     "Couldn't load data. Check that the GitHub workflow has run.";
 });
