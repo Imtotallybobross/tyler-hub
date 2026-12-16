@@ -1,4 +1,3 @@
-
 import io, json, os, colorsys, urllib.request, urllib.parse
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
@@ -114,18 +113,30 @@ def pick_theme(url):
         c[2] += g
         c[3] += b
     avg = sorted([(n, (sr // n, sg // n, sb // n)) for n, sr, sg, sb in buckets.values()], reverse=True)
-    palette = []
+    dom = avg[0][1]
+    ink = (245, 245, 245) if lum(dom) < 0.5 else (17, 17, 17)
+
+    # Vivid colors, even small ones like a colored title, win as the accent
+    vivid = [
+        (n, c) for n, c in avg
+        if n >= 12 and sat(c) >= 0.3 and max(c) >= 90
+        and abs(lum(c) - lum(dom)) >= 0.15 and dist(c, dom) > 70
+    ]
+    if vivid:
+        accent = max(vivid, key=lambda x: x[0] * sat(x[1]))[1]
+    else:
+        far = [c for n, c in avg[1:6] if abs(lum(c) - lum(dom)) >= 0.25]
+        accent = far[0] if far else ink
+
+    palette = [dom, accent]
     for n, c in avg:
         if all(dist(c, p) > 70 for p in palette):
             palette.append(c)
         if len(palette) == 5:
             break
-    dom = palette[0]
-    ink = (245, 245, 245) if lum(dom) < 0.5 else (17, 17, 17)
-    contrasty = [c for c in palette[1:] if abs(lum(c) - lum(dom)) >= 0.25]
-    contrasty.sort(key=sat, reverse=True)
-    accent = contrasty[0] if contrasty else ink
-    accent2 = contrasty[1] if len(contrasty) > 1 else ink
+
+    others = [c for c in palette[2:] if abs(lum(c) - lum(dom)) >= 0.25]
+    accent2 = others[0] if others else ink
     onaccent = (255, 255, 255) if lum(accent) < 0.6 else (17, 17, 17)
     card = mix(dom, ink, 0.06)
     return {
@@ -138,7 +149,7 @@ def pick_theme(url):
         "palette": [to_hex(c) for c in palette],
     }
 
-def latest_album():
+def all_albums():
     url = "https://itunes.apple.com/search?term=Tyler%20the%20Creator&entity=album&attribute=artistTerm&limit=200"
     res = json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30))["results"]
     ok = []
@@ -149,10 +160,21 @@ def latest_album():
         if artist == "tyler the creator" and not bad and r.get("releaseDate"):
             ok.append(r)
     ok.sort(key=lambda r: r["releaseDate"], reverse=True)
-    r = ok[0]
-    art = r["artworkUrl100"].replace("100x100bb", "300x300bb")
-    out = {"name": r["collectionName"], "art": art}
-    out.update(pick_theme(art))
+    out, done = [], set()
+    for r in ok:
+        key = r["collectionName"].split(" (")[0].split(" [")[0].strip().lower()
+        if key in done:
+            continue
+        done.add(key)
+        art = r["artworkUrl100"].replace("100x100bb", "300x300bb")
+        try:
+            a = {"name": r["collectionName"], "year": r["releaseDate"][:4], "art": art}
+            a.update(pick_theme(art))
+            out.append(a)
+        except Exception as e:
+            print("theme failed", r["collectionName"], e)
+        if len(out) == 12:
+            break
     return out
 
 data, first = load()
@@ -180,11 +202,13 @@ for it in fetch_youtube():
 for it in new[:5]:
     notify(it)
 
-album = data.get("album")
+# Get every album and its colors
+albums = data.get("albums", [])
 try:
-    album = latest_album()
+    albums = all_albums() or albums
 except Exception as e:
     print("album failed", e)
+album = albums[0] if albums else data.get("album")
 
 # Keep old news and YouTube videos
 old = [
@@ -199,6 +223,7 @@ allseen = (data["seen"] + [i["link"] for i in new])[-600:]
 json.dump({
     "updated": datetime.now(timezone.utc).isoformat(),
     "album": album,
+    "albums": albums,
     "seen": allseen,
     "items": items
 }, open("data.json", "w"))
