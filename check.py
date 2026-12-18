@@ -11,6 +11,23 @@ UA = {"User-Agent": "Mozilla/5.0"}
 
 YOUTUBE_URL = "https://www.youtube.com/feeds/videos.xml?channel_id=UCsQBsZJltmLzlsJNG7HevBg"
 
+# His albums, newest first. Each one appears once in the menu.
+CANON = [
+    ("Don't Tap the Glass", "2025"),
+    ("Chromakopia", "2024"),
+    ("Call Me If You Get Lost: The Estate Sale", "2022"),
+    ("Call Me If You Get Lost", "2021"),
+    ("IGOR", "2019"),
+    ("Flower Boy", "2017"),
+    ("Cherry Bomb", "2015"),
+    ("Wolf", "2013"),
+    ("Goblin", "2011"),
+    ("Bastard", "2009"),
+]
+
+# New releases containing these words are skipped (deluxe, singles, etc.)
+BAD_WORDS = ["- single", "- ep", "instrumental", "live", "remix", "deluxe", "extended", "edition", "version", "commentary"]
+
 def relevant(title):
     t = title.lower()
     return any(k in t for k in KEYWORDS)
@@ -149,33 +166,80 @@ def pick_theme(url):
         "palette": [to_hex(c) for c in palette],
     }
 
+def clean(name):
+    n = name.replace("\u2019", "'").lower()
+    n = n.split(" (")[0].split(" [")[0]
+    return n.strip()
+
+def itunes_search(term, attribute=None, limit=200):
+    url = "https://itunes.apple.com/search?term=" + urllib.parse.quote(term) + "&entity=album&limit=" + str(limit)
+    if attribute:
+        url += "&attribute=" + attribute
+    req = urllib.request.Request(url, headers=UA)
+    return json.load(urllib.request.urlopen(req, timeout=30))["results"]
+
+def is_tyler(r):
+    artist = r.get("artistName", "").lower().replace(",", "")
+    return artist == "tyler the creator" and bool(r.get("releaseDate")) and bool(r.get("collectionName"))
+
+def make_album(name, year, r):
+    art = r["artworkUrl100"].replace("100x100bb", "300x300bb")
+    a = {"name": name, "year": year, "art": art}
+    a.update(pick_theme(art))
+    return a
+
 def all_albums():
-    url = "https://itunes.apple.com/search?term=Tyler%20the%20Creator&entity=album&attribute=artistTerm&limit=200"
-    res = json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30))["results"]
-    ok = []
-    for r in res:
-        name = r.get("collectionName", "").lower()
-        artist = r.get("artistName", "").lower().replace(",", "")
-        bad = any(w in name for w in ["- single", "instrumental", "live", "remix"])
-        if artist == "tyler the creator" and not bad and r.get("releaseDate"):
-            ok.append(r)
-    ok.sort(key=lambda r: r["releaseDate"], reverse=True)
-    out, done = [], set()
-    for r in ok:
-        key = r["collectionName"].split(" (")[0].split(" [")[0].strip().lower()
-        if key in done:
+    results = [r for r in itunes_search("Tyler the Creator", "artistTerm") if is_tyler(r)]
+    canon_keys = set(clean(t) for t, y in CANON)
+
+    def best(key):
+        cands = [r for r in results if clean(r["collectionName"]) == key]
+        if not cands:
+            return None
+        return min(cands, key=lambda r: (len(r["collectionName"]), r["releaseDate"]))
+
+    out = []
+    newest = ""
+    for title, year in CANON:
+        key = clean(title)
+        r = best(key)
+        if r is None:
+            try:
+                results.extend(x for x in itunes_search("Tyler the Creator " + title, None, 25) if is_tyler(x))
+            except Exception as e:
+                print("search failed", title, e)
+            r = best(key)
+        if r is None:
+            print("album not found", title)
             continue
-        done.add(key)
-        art = r["artworkUrl100"].replace("100x100bb", "300x300bb")
         try:
-            a = {"name": r["collectionName"], "year": r["releaseDate"][:4], "art": art}
-            a.update(pick_theme(art))
-            out.append(a)
+            out.append(make_album(title.upper(), year, r))
+            if r["releaseDate"] > newest:
+                newest = r["releaseDate"]
         except Exception as e:
-            print("theme failed", r["collectionName"], e)
-        if len(out) == 12:
+            print("theme failed", title, e)
+
+    if not out:
+        return []
+
+    # Brand-new albums that are not in the list above
+    fresh, seen_keys = [], set()
+    for r in sorted(results, key=lambda r: r["releaseDate"], reverse=True):
+        name = r["collectionName"]
+        key = clean(name)
+        low = name.lower()
+        bad = any(w in low for w in BAD_WORDS) or " +" in low or low.endswith("+")
+        if key in canon_keys or key in seen_keys or bad or r["releaseDate"] <= newest:
+            continue
+        seen_keys.add(key)
+        try:
+            fresh.append(make_album(name, r["releaseDate"][:4], r))
+        except Exception as e:
+            print("theme failed", name, e)
+        if len(fresh) == 3:
             break
-    return out
+
+    return fresh + out
 
 data, first = load()
 seen = set(data["seen"])
