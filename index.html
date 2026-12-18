@@ -586,7 +586,9 @@ function renderStripe(colors) {
 }
 
 function currentTheme() {
-  return themes.find(t => t.name === selectedAlbum) || themes[0] || baseTheme;
+  return themes.find(t => t.name === selectedAlbum) ||
+    themes.find(t => t.name.toUpperCase().includes("TAP THE GLASS")) ||
+    themes[0] || baseTheme;
 }
 
 function updateAlbumCard(theme) {
