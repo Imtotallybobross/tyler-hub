@@ -465,8 +465,9 @@ const baseTheme = {
   onaccent:"#ffffff"
 };
 
-// Backup themes, used only until the checker has saved the real cover colors
-const fallbackThemes = [
+// Every album lives here, so the menu always shows all of them.
+// Cover images are filled in from the checker's data when available.
+const knownThemes = [
   {
     name:"DON'T TAP THE GLASS", year:"2025",
     art:"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/9e/2b/93/9e2b93b7-43a9-e814-e0ae-c55a1b7e17d6/196873463513.jpg/300x300bb.jpg",
@@ -475,8 +476,13 @@ const fallbackThemes = [
   },
   {
     name:"CHROMAKOPIA", year:"2024",
-    bg:"#0c0e0c", card:"#161a16", accent:"#1f9d55", accent2:"#c9c6b0", ink:"#eeeadb", onaccent:"#ffffff",
-    palette:["#0c0e0c", "#1f9d55", "#c9c6b0", "#6b6f66", "#eeeadb"]
+    bg:"#0b0d0b", card:"#151a15", accent:"#23a455", accent2:"#d8d4c2", ink:"#efece0", onaccent:"#0b0d0b",
+    palette:["#0b0d0b", "#23a455", "#d8d4c2", "#6b6f66", "#efece0"]
+  },
+  {
+    name:"CALL ME IF YOU GET LOST: THE ESTATE SALE", year:"2022",
+    bg:"#2a1d14", card:"#35271c", accent:"#e0a43a", accent2:"#c9b79a", ink:"#f4ead8", onaccent:"#1a1208",
+    palette:["#2a1d14", "#35271c", "#e0a43a", "#c9b79a", "#f4ead8"]
   },
   {
     name:"CALL ME IF YOU GET LOST", year:"2021",
@@ -507,16 +513,53 @@ const fallbackThemes = [
     name:"GOBLIN", year:"2011",
     bg:"#121212", card:"#1d1d1d", accent:"#c0141c", accent2:"#9a9a9a", ink:"#eeeeee", onaccent:"#ffffff",
     palette:["#121212", "#1d1d1d", "#c0141c", "#9a9a9a", "#eeeeee"]
+  },
+  {
+    name:"BASTARD", year:"2009",
+    bg:"#0e0e0e", card:"#191919", accent:"#d9d9d9", accent2:"#8c8c8c", ink:"#f2f2f2", onaccent:"#0e0e0e",
+    palette:["#0e0e0e", "#191919", "#8c8c8c", "#d9d9d9", "#f2f2f2"]
   }
 ];
 
-let themes = fallbackThemes;
+let themes = knownThemes;
 let selectedAlbum = "";
 
 try {
   selectedAlbum = localStorage.getItem("tylerHubAlbum2") || "";
 } catch (error) {
   selectedAlbum = "";
+}
+
+function norm(text) {
+  return String(text || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+// Known albums keep their hand-set colors. The checker adds cover images and
+// any brand-new album (which then becomes the default, themed from its cover).
+function mergeAlbums(fromData) {
+  const artByName = {};
+  fromData.forEach(a => {
+    if (a && a.name && a.art) artByName[norm(a.name)] = a.art;
+  });
+
+  const known = knownThemes.map(t =>
+    Object.assign({}, t, { art: t.art || artByName[norm(t.name)] || "" })
+  );
+
+  const knownKeys = new Set(known.map(t => norm(t.name)));
+  const newestYear = Number(knownThemes[0].year);
+  const blocked = /deluxe|extended|edition|version|instrumental|remix|live|commentary|\bep\b|single|\+/i;
+
+  const fresh = fromData
+    .filter(a =>
+      a && a.name &&
+      !knownKeys.has(norm(a.name)) &&
+      Number(a.year) >= newestYear &&
+      !blocked.test(a.name)
+    )
+    .sort((a, b) => Number(b.year) - Number(a.year));
+
+  return fresh.concat(known);
 }
 
 const directories = {
@@ -602,6 +645,7 @@ function updateAlbumCard(theme) {
     img.src = theme.art;
     img.style.display = "block";
   } else {
+    img.removeAttribute("src");
     img.style.display = "none";
   }
 
@@ -792,10 +836,15 @@ fetch("data.json?t=" + Date.now())
   return response.json();
 })
 .then(data => {
-  if (data.albums && data.albums.length) {
-    themes = data.albums;
+  try {
+    const fromData = data.albums && data.albums.length
+      ? data.albums
+      : (data.album ? [data.album] : []);
+    themes = mergeAlbums(fromData);
     buildPicker();
     applyTheme();
+  } catch (error) {
+    console.log("album merge failed", error);
   }
 
   allItems = data.items || [];
